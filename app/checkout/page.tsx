@@ -5,24 +5,64 @@ import { useRouter } from 'next/navigation';
 import { useCart } from '@/components/CartContext';
 import { formatZAR } from '@/lib/products';
 
+type PepStore = { name: string; address: string; distance: string };
+
+// Placeholder list — replace with the actual 3-5 PEP branches your mom
+// wants to support as collection points once decided.
+const PEP_STORES: PepStore[] = [
+  { name: 'PEP Somerset West', address: 'Main Rd, Somerset West', distance: '1.2 km' },
+  { name: 'PEP Somerset Mall', address: 'Somerset Mall, N2', distance: '3.1 km' },
+  { name: 'PEP Strand', address: 'Strand Centre, Strand', distance: '4.8 km' },
+];
+
 export default function CheckoutPage() {
   const { lines, totalCents, clear } = useCart();
   const router = useRouter();
   const [paymentMethod, setPaymentMethod] = useState<'payfast' | 'eft'>('payfast');
+  const [deliveryMethod, setDeliveryMethod] = useState<'delivery' | 'pep'>('delivery');
+  const [area, setArea] = useState('');
+  const [pepStores, setPepStores] = useState<PepStore[] | null>(null);
+  const [selectedStore, setSelectedStore] = useState<PepStore | null>(null);
+  const [searching, setSearching] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  function findPepStores() {
+    setSearching(true);
+    setSelectedStore(null);
+    // In production this would call a places lookup near the entered area.
+    // For now it shows the fixed list of branches configured above.
+    setTimeout(() => {
+      setPepStores(PEP_STORES);
+      setSearching(false);
+    }, 500);
+  }
+
+  const canSubmit = deliveryMethod === 'delivery' || !!selectedStore;
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    setSubmitting(true);
 
+    if (deliveryMethod === 'pep' && !selectedStore) {
+      setError('Please select a PEP store to collect from.');
+      return;
+    }
+
+    setSubmitting(true);
     const form = new FormData(e.currentTarget);
+
+    const shippingAddress =
+      deliveryMethod === 'delivery'
+        ? (form.get('address') as string)
+        : `Collect at ${selectedStore!.name} — ${selectedStore!.address}`;
+
     const payload = {
       customerName: form.get('name') as string,
       customerEmail: form.get('email') as string,
       customerPhone: form.get('phone') as string,
-      shippingAddress: form.get('address') as string,
+      shippingAddress,
+      deliveryMethod,
       paymentMethod,
       lines: lines.map((l) => ({
         productId: l.productId,
@@ -42,7 +82,6 @@ export default function CheckoutPage() {
       if (!res.ok) throw new Error(data.error || 'Something went wrong');
 
       if (paymentMethod === 'payfast' && data.payfastFields) {
-        // Build and auto-submit a form to PayFast's redirect endpoint.
         const payfastForm = document.createElement('form');
         payfastForm.method = 'POST';
         payfastForm.action = data.payfastProcessUrl;
@@ -130,17 +169,92 @@ export default function CheckoutPage() {
             className="w-full border border-forest/20 rounded-sm px-3 py-2 focus-ring"
           />
         </div>
+
         <div>
-          <label className="block text-sm font-medium text-ink mb-1" htmlFor="address">
-            Delivery address
-          </label>
-          <textarea
-            id="address"
-            name="address"
-            required
-            rows={3}
-            className="w-full border border-forest/20 rounded-sm px-3 py-2 focus-ring"
-          />
+          <p className="text-sm font-medium text-ink mb-2">Delivery method</p>
+          <div className="flex gap-3 mb-4">
+            <button
+              type="button"
+              onClick={() => setDeliveryMethod('delivery')}
+              className={`flex-1 border rounded-sm px-4 py-3 text-sm font-medium focus-ring ${
+                deliveryMethod === 'delivery'
+                  ? 'border-forest bg-sand text-forest'
+                  : 'border-forest/20 text-ink/70'
+              }`}
+            >
+              Deliver to my address
+            </button>
+            <button
+              type="button"
+              onClick={() => setDeliveryMethod('pep')}
+              className={`flex-1 border rounded-sm px-4 py-3 text-sm font-medium focus-ring ${
+                deliveryMethod === 'pep'
+                  ? 'border-forest bg-sand text-forest'
+                  : 'border-forest/20 text-ink/70'
+              }`}
+            >
+              Collect at PEP
+            </button>
+          </div>
+
+          {deliveryMethod === 'delivery' ? (
+            <div>
+              <label className="block text-sm font-medium text-ink mb-1" htmlFor="address">
+                Delivery address
+              </label>
+              <textarea
+                id="address"
+                name="address"
+                required
+                rows={3}
+                className="w-full border border-forest/20 rounded-sm px-3 py-2 focus-ring"
+              />
+            </div>
+          ) : (
+            <div>
+              <label className="block text-sm font-medium text-ink mb-1">Suburb or area</label>
+              <div className="flex gap-2 mb-3">
+                <input
+                  type="text"
+                  placeholder="e.g. Somerset West"
+                  value={area}
+                  onChange={(e) => setArea(e.target.value)}
+                  className="flex-1 border border-forest/20 rounded-sm px-3 py-2 focus-ring"
+                />
+                <button
+                  type="button"
+                  onClick={findPepStores}
+                  disabled={!area || searching}
+                  className="px-4 py-2 rounded-sm text-sm font-medium bg-forest text-cream disabled:opacity-50 focus-ring"
+                >
+                  {searching ? 'Searching…' : 'Find stores'}
+                </button>
+              </div>
+
+              {pepStores && (
+                <div className="space-y-2">
+                  {pepStores.map((store) => (
+                    <button
+                      key={store.name}
+                      type="button"
+                      onClick={() => setSelectedStore(store)}
+                      className={`w-full text-left border rounded-sm px-4 py-3 flex items-center justify-between focus-ring ${
+                        selectedStore?.name === store.name
+                          ? 'border-forest bg-sand'
+                          : 'border-forest/15'
+                      }`}
+                    >
+                      <span>
+                        <span className="block font-medium">{store.name}</span>
+                        <span className="block text-xs text-ink/60">{store.address}</span>
+                      </span>
+                      <span className="text-xs text-sage">{store.distance}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div>
@@ -175,7 +289,7 @@ export default function CheckoutPage() {
 
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || !canSubmit}
           className="w-full bg-forest text-cream px-6 py-3 rounded-sm font-medium hover:bg-forest/90 disabled:opacity-60 focus-ring"
         >
           {submitting ? 'Placing order…' : 'Place order'}
