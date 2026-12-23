@@ -20,9 +20,9 @@ create table if not exists shop_orders (
   customer_email text not null,
   customer_phone text not null,
   shipping_address text not null,
-  payment_method text not null check (payment_method in ('payfast', 'eft')),
+  payment_method text not null check (payment_method = 'payfast'),
   status text not null default 'pending_payment'
-    check (status in ('pending_payment', 'paid', 'eft_awaiting_proof', 'fulfilled', 'cancelled')),
+    check (status in ('pending_payment', 'paid', 'fulfilled', 'cancelled')),
   total_cents int not null,
   created_at timestamptz not null default now()
 );
@@ -41,6 +41,11 @@ create table if not exists shop_order_items (
 -- details   = the longer text on the product page
 alter table shop_products add column if not exists stock int check (stock >= 0);
 alter table shop_products add column if not exists details text not null default '';
+-- PayFast is the only way to pay.
+alter table shop_orders drop constraint if exists shop_orders_payment_method_check;
+alter table shop_orders add constraint shop_orders_payment_method_check check (payment_method = 'payfast');
+alter table shop_orders drop constraint if exists shop_orders_status_check;
+alter table shop_orders add constraint shop_orders_status_check check (status in ('pending_payment', 'paid', 'fulfilled', 'cancelled'));
 create index if not exists shop_order_items_order_id on shop_order_items (order_id);
 create index if not exists shop_orders_created_at on shop_orders (created_at desc);
 
@@ -66,8 +71,7 @@ declare
   line record; item shop_products%rowtype; total int := 0;
 begin
   insert into shop_orders (id, customer_name, customer_email, customer_phone, shipping_address, payment_method, status, total_cents)
-  values (p_id, p_name, p_email, p_phone, p_address, p_method,
-          case p_method when 'eft' then 'eft_awaiting_proof' else 'pending_payment' end, 0);
+  values (p_id, p_name, p_email, p_phone, p_address, p_method, 'pending_payment', 0);
 
   for line in
     select (l->>'productId')::uuid as product_id, sum((l->>'quantity')::int)::int as quantity

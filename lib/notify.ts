@@ -1,7 +1,6 @@
 import type { Order } from './orders';
 import { formatZAR } from './products';
 
-export const eftDetails = () => (process.env.EFT_DETAILS || '').replace(/\\n/g, '\n').trim();
 export const orderRef = (id: string) => id.slice(0, 8).toUpperCase();
 
 async function send(to: string | undefined, subject: string, text: string) {
@@ -25,14 +24,12 @@ function summary(o: Order) {
   ].join('\n');
 }
 
-// Tells the shop, and sends the customer a copy with what happens next.
-export async function sendOrderEmails(o: Order, event: 'placed' | 'paid') {
+// Once PayFast confirms the payment: tells the shop, and sends the customer a copy.
+export async function sendPaidEmails(o: Order) {
   const ref = orderRef(o.id);
-  const next = event === 'paid' ? 'Your payment came through. We will be in touch about delivery.'
-    : `Please pay ${formatZAR(o.total_cents)} by EFT with ${ref} as the reference, then reply with your proof of payment.\n\n${eftDetails()}`;
   await Promise.all([
-    send(process.env.NOTIFY_EMAIL_TO, `${event === 'paid' ? 'Paid' : 'New EFT order'} ${ref}: ${formatZAR(o.total_cents)}`,
+    send(process.env.NOTIFY_EMAIL_TO, `Paid ${ref}: ${formatZAR(o.total_cents)}`,
       `${o.customer_name}\n${o.customer_phone}\n${o.customer_email}\n\n${summary(o)}`),
-    send(o.customer_email, `Your Rooted Wellness order ${ref}`, `Hello ${o.customer_name},\n\nThank you for your order.\n\n${next}\n\n${summary(o)}`),
+    send(o.customer_email, `Your Rooted Wellness order ${ref}`, `Hello ${o.customer_name},\n\nThank you for your order.\n\nYour payment came through. We will be in touch about delivery.\n\n${summary(o)}`),
   ]);
 }

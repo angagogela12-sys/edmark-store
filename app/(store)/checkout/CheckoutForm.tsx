@@ -2,13 +2,11 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { useCart } from '@/components/CartContext';
 import { formatZAR } from '@/lib/catalogue';
 
 export default function CheckoutForm({ cancelled }: { cancelled: boolean }) {
   const { lines, totalCents, ready } = useCart();
-  const router = useRouter();
   const [delivery, setDelivery] = useState<'address' | 'pep'>('address');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(cancelled ? 'Your payment was cancelled and you were not charged. Your cart is still here.' : null);
@@ -24,12 +22,11 @@ export default function CheckoutForm({ cancelled }: { cancelled: boolean }) {
         body: JSON.stringify({
           customerName: get('name'), customerEmail: get('email'), customerPhone: get('phone'),
           shippingAddress: delivery === 'pep' ? `Collect at PEP: ${get('pep')}` : get('address'),
-          paymentMethod: get('payment'), lines: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
+          lines: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      if (!data.payfastFields) { router.push(`/order-confirmation/${data.orderId}`); return; }
       const form = document.createElement('form');
       form.method = 'POST'; form.action = data.payfastProcessUrl;
       for (const [name, value] of data.payfastFields as [string, string][]) form.append(Object.assign(document.createElement('input'), { type: 'hidden', name, value }));
@@ -61,13 +58,12 @@ export default function CheckoutForm({ cancelled }: { cancelled: boolean }) {
               ? <div className="pt-3" key="a"><label className="label" htmlFor="address">Delivery address</label><textarea className="field" id="address" name="address" rows={3} autoComplete="street-address" maxLength={500} required /></div>
               : <div className="pt-3" key="p"><label className="label" htmlFor="pep">Which PEP store is easiest for you?</label><input className="field" id="pep" name="pep" maxLength={200} required aria-describedby="peph" /><p id="peph" className="text-soft mt-2">Tell us the store or your suburb. We will confirm it with you before sending.</p></div>}
           </fieldset>
-          <fieldset className="space-y-3">
-            <legend className="text-2xl font-medium tracking-tight mb-5">Payment</legend>
-            <label className="choice"><input type="radio" name="payment" value="payfast" defaultChecked /><span>PayFast<span className="block text-soft">Card or instant EFT. You will be taken to PayFast to pay.</span></span></label>
-            <label className="choice"><input type="radio" name="payment" value="eft" /><span>EFT<span className="block text-soft">We show you the bank details next. Your order is sent once we have your proof of payment.</span></span></label>
-          </fieldset>
+          <section>
+            <h2 className="text-2xl font-medium tracking-tight mb-3">Payment</h2>
+            <p className="text-soft">Next, you will be taken to PayFast&rsquo;s secure page to pay. We never see your card details.</p>
+          </section>
           <div role="alert">{error && <p className="rounded-2xl border border-red-800 text-red-800 p-4">{error}</p>}</div>
-          <button className="btn w-full" disabled={busy}>{busy ? 'One moment' : `Place order, ${formatZAR(totalCents)}`}</button>
+          <button className="btn w-full" disabled={busy}>{busy ? 'One moment' : `Pay ${formatZAR(totalCents)} with PayFast`}</button>
         </form>
         <aside className="bg-mist rounded-[28px] p-6 sm:p-8 md:sticky md:top-24">
           <h2 className="text-2xl mb-5">Your order</h2>

@@ -13,7 +13,7 @@ function StatusButton({ order, status, children, main }: { order: Order; status:
 }
 
 const GROUPS: [string, OrderStatus[]][] = [
-  ['Ready to send', ['paid']], ['Waiting for payment', ['eft_awaiting_proof', 'pending_payment']], ['Done', ['fulfilled', 'cancelled']],
+  ['Ready to send', ['paid']], ['Waiting for payment', ['pending_payment']], ['Done', ['fulfilled', 'cancelled']],
 ];
 
 export default async function OrdersPage() {
@@ -46,7 +46,6 @@ export default async function OrdersPage() {
                       <p className="text-soft">{STATUS_LABEL[o.status]}</p>
                     </div>
                     <div className="flex flex-wrap sm:flex-col gap-2 sm:items-stretch">
-                      {o.status === 'eft_awaiting_proof' && <StatusButton order={o} status="paid" main>Mark as paid</StatusButton>}
                       {o.status === 'paid' && <StatusButton order={o} status="fulfilled" main>Mark as sent</StatusButton>}
                       {!['cancelled', 'fulfilled'].includes(o.status) && <StatusButton order={o} status="cancelled">Cancel order</StatusButton>}
                       {o.status === 'fulfilled' && <StatusButton order={o} status="paid">Not sent yet</StatusButton>}

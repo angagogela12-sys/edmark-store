@@ -65,7 +65,7 @@ export default async function HomePage() {
           <dl className="divide-y divide-line border-y border-line">
             {[
               ['Delivery', 'We deliver around Cape Town, or you can collect from a PEP store near you.'],
-              ['Payment', 'Pay by card through PayFast, or by EFT. EFT orders are sent once your proof of payment arrives.'],
+              ['Payment', 'You pay on PayFast’s own secure page. We never see your card details.'],
               ['Questions', 'Reply to your order email and a person will answer.'],
             ].map(([t, d]) => (
               <div key={t} className="py-5 grid sm:grid-cols-[7rem_1fr] gap-1"><dt className="font-medium">{t}</dt><dd className="text-soft">{d}</dd></div>
