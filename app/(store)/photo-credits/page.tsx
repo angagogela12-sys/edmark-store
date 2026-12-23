@@ -35,9 +35,9 @@ const PHOTOS = [
     "https://www.flickr.com/photos/murugananthc/3669177358"
   ],
   [
-    "Leaf Texture",
-    "Scott Akerman",
-    "https://www.flickr.com/photos/sterlic/3563661187"
+    "Leaf texture",
+    "William",
+    "https://www.flickr.com/photos/wikiwill/8418781101"
   ],
   [
     "White King protea, Table Mountain National Park",

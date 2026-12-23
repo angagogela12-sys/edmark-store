@@ -32,15 +32,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="page pt-14 sm:pt-20 pb-20 sm:pb-32">
+      <section className="page py-24 sm:py-40">
         <LeafWater />
-        <div className="mt-8 sm:mt-12 grid sm:grid-cols-[1.4fr_1fr] gap-7 sm:gap-16">
-          <p className="text-lg max-w-[46ch]">Splina is chlorophyll as a liquid. Measure a tablespoon, stir it into a glass of water and watch it turn. The box holds 500 ml, which is about 33 glasses.</p>
+        <div className="mt-10 sm:mt-14 mx-auto max-w-[52ch] text-center">
+          <p className="text-soft">Splina is chlorophyll as a liquid. Measure a tablespoon, stir it into a glass of water and watch it turn. The box holds 500 ml, which is about 33 glasses.</p>
           {splina && (
-            <div className="sm:text-right">
-              <p className="text-xl">{availability(splina) === 'sold-out' ? 'Sold out' : priceLabel(splina)}</p>
-              <Link href={`/product/${splina.slug}`} className="btn mt-4">More about Splina</Link>
-            </div>
+            <p className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              <span className="text-xl">{availability(splina) === 'sold-out' ? 'Sold out' : priceLabel(splina)}</span>
+              <Link href={`/product/${splina.slug}`} className="link py-2">More about Splina</Link>
+            </p>
           )}
         </div>
       </section>
