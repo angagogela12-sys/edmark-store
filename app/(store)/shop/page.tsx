@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CATEGORIES, getAllProducts } from '@/lib/products';
 import ProductCard from '@/components/ProductCard';
+import Mist from '@/components/Mist';
 
 export const metadata: Metadata = { title: 'Shop' };
 
@@ -11,8 +12,14 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const products = (await getAllProducts()).filter((p) => !active || p.category === active.value);
 
   return (
-    <div className="page pt-10 sm:pt-16 pb-24">
-      <h1 className="display mb-8">{active?.label ?? 'Everything'}</h1>
+    <div className="page pt-2 pb-24">
+      <div className="soft relative overflow-hidden h-[260px] sm:h-[380px] mb-8">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/photos/hills.jpg" alt="Green hills under low cloud" className="absolute inset-0 w-full h-full object-cover" />
+        <Mist />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/90 via-white/50 to-transparent" />
+        <h1 className="display absolute left-6 sm:left-12 bottom-7 sm:bottom-11">{active?.label ?? 'Everything'}</h1>
+      </div>
       <nav aria-label="Categories" className="flex flex-wrap gap-x-7 border-b border-line mb-10">
         {[{ value: '', label: 'Everything' }, ...CATEGORIES].map((c) => (
           <Link key={c.value} href={c.value ? `/shop?category=${c.value}` : '/shop'} aria-current={(active?.value ?? '') === c.value ? 'page' : undefined}

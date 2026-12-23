@@ -4,6 +4,12 @@
    parts are dark green. Falls back to the still photo behind the canvas. */
 (() => {
   function start(canvas) {
+    // The liquid is seen in front of this photo.
+    const img = new Image();
+    img.onload = () => { if (canvas.isConnected) pour(canvas, img); };
+    img.src = canvas.dataset.photo;
+  }
+  function pour(canvas, img) {
     if (canvas.dataset.ink || !canvas.clientWidth) return;
     canvas.dataset.ink = 'on';
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -32,8 +38,8 @@
       press: `void main(){ o=vec4((texture(a,v-vec2(px.x,0)).x+texture(a,v+vec2(px.x,0)).x+texture(a,v-vec2(0,px.y)).x+texture(a,v+vec2(0,px.y)).x-texture(b,v).x)*.25,0,0,1);} `,
       grad: `void main(){ vec2 g=vec2(texture(b,v+vec2(px.x,0)).x-texture(b,v-vec2(px.x,0)).x,texture(b,v+vec2(0,px.y)).x-texture(b,v-vec2(0,px.y)).x); o=vec4(texture(a,v).xy-.5*g,0,1);} `,
       splat: `uniform vec2 at; uniform vec3 add; uniform float rad; void main(){ vec2 q=(v-at)*vec2(asp,1.); o=texture(a,v)+vec4(add*exp(-dot(q,q)/rad),0); }`,
-      show: `void main(){ float d=texture(a,v).x; float l=texture(a,v-vec2(px.x*2.,0)).x,r=texture(a,v+vec2(px.x*2.,0)).x,n=texture(a,v+vec2(0,px.y*2.)).x,s=texture(a,v-vec2(0,px.y*2.)).x;
-        vec3 water=mix(vec3(.925,.955,.94),vec3(1.),smoothstep(0.,.75,v.y));
+      show: `uniform float pic; void main(){ float d=texture(a,v).x; float l=texture(a,v-vec2(px.x*2.,0)).x,r=texture(a,v+vec2(px.x*2.,0)).x,n=texture(a,v+vec2(0,px.y*2.)).x,s=texture(a,v-vec2(0,px.y*2.)).x;
+        vec2 cover=asp>pic?vec2(1.,pic/asp):vec2(asp/pic,1.); vec3 water=texture(b,(v-.5)*cover+.5).rgb;
         vec3 c=water*exp(-d*vec3(2.35,.86,1.95)); float lit=clamp((l-r)*.5+(n-s)*-.7,-.1,.1); c*=1.+lit*.45;
         c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)/255.; o=vec4(c,1); }`,
     };
@@ -63,6 +69,12 @@
       return { tex, fb, w, h };
     };
     const pair = (w, h) => { const d = { r: target(w, h), w: target(w, h), swap() { [d.r, d.w] = [d.w, d.r]; } }; return d; };
+    const photo = { tex: gl.createTexture(), w: img.naturalWidth, h: img.naturalHeight };
+    gl.bindTexture(gl.TEXTURE_2D, photo.tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img); } catch { return; }
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
     let vel, dye, prs, dv, cu, asp;
     function build() {
       for (const t of [vel?.r, vel?.w, dye?.r, dye?.w, prs?.r, prs?.w, dv, cu]) if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
@@ -93,9 +105,9 @@
       // one slow pour, a pause, then another
       const wide = asp > 1, c = t % 19, on = c < 8;
       if (on) {
-        const x = (wide ? 0.69 : 0.58) + Math.sin(t * 0.9) * 0.012 + Math.sin(t * 2.3) * 0.005;
+        const x = (wide ? 0.575 : 0.6) + Math.sin(t * 0.9) * 0.012 + Math.sin(t * 2.3) * 0.005;
         const e = Math.pow(Math.sin((c / 8) * Math.PI), 0.6) * (0.75 + 0.25 * Math.sin(t * 5.1));
-        splat(dye, x, 1.0, [dt * 25 * e, 0, 0], 0.00055);
+        splat(dye, x, 1.0, [dt * 32 * e, 0, 0], 0.00055);
         splat(vel, x, 0.985, [Math.sin(t * 1.7) * dt * 0.5, -dt * 9 * e, 0], 0.0009);
       }
       if (mouse) {
@@ -111,7 +123,7 @@
       run('advect', vel.w, vel.r, vel.r, (u) => gl.uniform1f(u.fade, 1)); vel.swap();
       run('advect', dye.w, vel.r, dye.r, (u) => gl.uniform1f(u.fade, Math.exp(-dt * 0.05))); dye.swap();
     }
-    const paint = () => run('show', null, dye.r);
+    const paint = () => run('show', null, dye.r, photo, (u) => gl.uniform1f(u.pic, photo.w / photo.h));
 
     build();
     // Time a few steps. If this device can't do them smoothly, keep the still.

@@ -12,12 +12,13 @@
   .page { @apply max-w-page mx-auto px-5 sm:px-10; }
   .display { font-size: clamp(2.5rem, 5.6vw, 5rem); line-height: 1; letter-spacing: -0.04em; }
   .title { font-size: clamp(1.9rem, 3.4vw, 3rem); }
-  .btn { @apply inline-flex items-center justify-center min-h-[52px] px-7 bg-leaf text-white font-medium transition-colors duration-300 hover:bg-deep disabled:bg-line disabled:text-soft disabled:cursor-not-allowed; }
-  .btn-quiet { @apply inline-flex items-center justify-center min-h-[52px] px-7 border border-ink/25 font-medium transition-colors duration-300 hover:border-ink; }
+  .btn { @apply inline-flex items-center justify-center min-h-[52px] px-6 sm:px-8 rounded-full bg-leaf text-white font-medium transition-colors duration-300 hover:bg-deep disabled:bg-line disabled:text-soft disabled:cursor-not-allowed; }
+  .btn-quiet { @apply inline-flex items-center justify-center min-h-[52px] px-6 sm:px-8 rounded-full border border-ink/25 font-medium transition-colors duration-300 hover:border-ink; }
   .link { @apply underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors; }
+  .soft { @apply rounded-[28px] sm:rounded-[44px]; }
   .label { @apply block font-medium mb-1.5; }
-  .field { @apply w-full min-h-[50px] bg-white border border-ink/30 px-4 py-3 text-[17px] focus:border-leaf; }
-  .choice { @apply flex gap-3 border border-ink/20 p-4 cursor-pointer has-[:checked]:border-leaf has-[:checked]:bg-mist; }
+  .field { @apply w-full min-h-[50px] rounded-2xl bg-white border border-ink/30 px-4 py-3 text-[17px] focus:border-leaf; }
+  .choice { @apply flex gap-3 rounded-2xl border border-ink/20 p-4 cursor-pointer has-[:checked]:border-leaf has-[:checked]:bg-mist; }
   .choice input { @apply mt-1.5 accent-leaf; }
 }
 
@@ -27,11 +28,20 @@
 
 @media (max-width: 639px) { .water { -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); } }
 
+/* Mist: plain gradients moved with transform only, which stays smooth on phones. */
+.mist { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.mist i { position: absolute; width: 90%; height: 55%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.24) 50%, transparent); animation: drift 46s ease-in-out infinite alternate; }
+.mist i:nth-child(1) { left: -35%; top: 22%; }
+.mist i:nth-child(2) { left: 30%; top: 40%; animation-duration: 62s; animation-direction: alternate-reverse; }
+.mist i:nth-child(3) { left: -10%; top: 60%; height: 40%; opacity: 0.7; animation-duration: 54s; animation-delay: -20s; }
+@keyframes drift { from { transform: translateX(-18%); } to { transform: translateX(38%); } }
+
 /* The valley opens as you breathe in and settles as you breathe out. */
 .valley { transform: scale(1.02); transition: transform 6s cubic-bezier(0.45, 0, 0.4, 1); }
 .valley.in { transform: scale(1.13); transition-duration: 4s; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .mist i { animation: none; }
   .valley, .valley.in, .ink { transition: none; transform: none; }
 }

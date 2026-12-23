@@ -20,7 +20,7 @@ export default async function OrderConfirmationPage({ params }: { params: Promis
       <p className="mt-6 text-lg">Order reference <strong className="font-semibold">{orderRef(order.id)}</strong></p>
       {order.status === 'pending_payment' && <p className="mt-3 text-soft max-w-[60ch]">PayFast usually confirms within a minute, and this page updates by itself. Please don&rsquo;t pay twice.</p>}
       {order.status === 'eft_awaiting_proof' && (
-        <div className="mt-8 bg-mist p-6 sm:p-8">
+        <div className="mt-8 bg-mist rounded-[28px] p-6 sm:p-8">
           <p>Please pay <strong className="font-semibold">{formatZAR(order.total_cents)}</strong> and use <strong className="font-semibold">{orderRef(order.id)}</strong> as the reference. Then send us your proof of payment.</p>
           <p className="mt-4 whitespace-pre-line">{eftDetails() || 'We will contact you with the bank details.'}</p>
         </div>

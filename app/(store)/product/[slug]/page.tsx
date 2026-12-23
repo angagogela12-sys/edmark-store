@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getProductBySlug, priceLabel, productPhoto } from '@/lib/products';
+import Mist from '@/components/Mist';
 import AddToCartForm from './AddToCartForm';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -20,9 +21,10 @@ export default async function ProductPage({ params }: Props) {
     <>
       <div className="page pt-4 sm:pt-8 pb-20 grid gap-8 md:grid-cols-[1.2fr_1fr] lg:gap-20 items-start">
         <figure>
-          <div className="aspect-square bg-mist">
+          <div className={`soft relative overflow-hidden aspect-square ${photo.kind === 'pack' ? 'bg-[url(/photos/hero-valley.jpg)] bg-cover bg-right' : 'bg-mist'}`}>
+            {photo.kind === 'pack' && <Mist />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo.src} alt={photo.kind === 'mood' ? '' : product.name} className={`w-full h-full ${photo.kind === 'pack' ? 'object-contain p-[14%]' : 'object-cover'}`} />
+            <img src={photo.src} alt={photo.kind === 'mood' ? '' : product.name} className={`w-full h-full ${photo.kind === 'pack' ? 'object-contain relative p-[8%]' : 'object-cover'}`} />
           </div>
           {photo.kind === 'mood' && <figcaption className="text-soft text-[15px] mt-3">A photo of the product itself is on its way.</figcaption>}
         </figure>
@@ -42,10 +44,6 @@ export default async function ProductPage({ params }: Props) {
           <p className="mt-6 text-[15px] text-soft">Always read the label and follow the directions on the pack.</p>
         </div>
       </div>
-      {isSplina && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src="/photos/leaf.jpg" width={1024} height={768} alt="Close view of a deep green leaf and its veins" loading="lazy" className="w-full h-[min(70vh,620px)] object-cover" />
-      )}
     </>
   );
 }

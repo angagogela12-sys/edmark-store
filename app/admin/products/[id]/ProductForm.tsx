@@ -42,7 +42,7 @@ export default function ProductForm({ product }: { product: Product | null }) {
       <input type="hidden" name="stock_was" value={product?.stock ?? ''} />
       <div className="flex flex-wrap items-center gap-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {preview && <img src={preview} alt="" className="w-36 h-36 object-contain bg-mist" />}
+        {preview && <img src={preview} alt="" className="w-36 h-36 rounded-3xl object-contain bg-mist" />}
         <div className="flex-1 basis-60"><label className="label" htmlFor="file">Photo</label><input id="file" type="file" accept="image/*" onChange={pick} className="w-full" /><p className="text-soft mt-2">Choose one from your phone. A square photo by a window looks best.</p></div>
       </div>
       <div><label className="label" htmlFor="name">Name</label><input className="field" id="name" name="name" defaultValue={product?.name} maxLength={120} required /></div>

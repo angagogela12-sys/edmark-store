@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Mist from './Mist';
 
 export default function Breathe() {
   const [word, setWord] = useState<string | null>(null);
@@ -14,11 +15,13 @@ export default function Breathe() {
     at(34, null);
   }
   return (
-    <section className="relative overflow-hidden h-[min(860px,92svh)] min-h-[520px]">
+    <section className="relative overflow-hidden h-[min(980px,105svh)] min-h-[520px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/photos/valley.jpg" alt="Mist lifting off a green forest valley" loading="lazy"
         className={`valley absolute inset-0 w-full h-full object-cover object-[50%_30%] ${word === 'Breathe in' ? 'in' : ''}`} />
+      <Mist />
       <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-white to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-white to-transparent" />
       <div className="page relative pt-14 sm:pt-20 text-center">
         <h2 className="title min-h-[2.2em] sm:min-h-[1.2em]" aria-live="polite">{word ?? 'Take three slow breaths with us.'}</h2>
         <button type="button" onClick={begin} disabled={word !== null} className="btn mt-6 disabled:!bg-transparent disabled:!text-transparent">Start breathing</button>

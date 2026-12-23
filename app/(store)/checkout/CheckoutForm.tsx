@@ -66,10 +66,10 @@ export default function CheckoutForm({ cancelled }: { cancelled: boolean }) {
             <label className="choice"><input type="radio" name="payment" value="payfast" defaultChecked /><span>PayFast<span className="block text-soft">Card or instant EFT. You will be taken to PayFast to pay.</span></span></label>
             <label className="choice"><input type="radio" name="payment" value="eft" /><span>EFT<span className="block text-soft">We show you the bank details next. Your order is sent once we have your proof of payment.</span></span></label>
           </fieldset>
-          <div role="alert">{error && <p className="border border-red-800 text-red-800 p-4">{error}</p>}</div>
+          <div role="alert">{error && <p className="rounded-2xl border border-red-800 text-red-800 p-4">{error}</p>}</div>
           <button className="btn w-full" disabled={busy}>{busy ? 'One moment' : `Place order, ${formatZAR(totalCents)}`}</button>
         </form>
-        <aside className="bg-mist p-6 sm:p-8 md:sticky md:top-24">
+        <aside className="bg-mist rounded-[28px] p-6 sm:p-8 md:sticky md:top-24">
           <h2 className="text-2xl mb-5">Your order</h2>
           {lines.map((l) => <p key={l.productId} className="flex justify-between gap-4 py-1.5"><span>{l.quantity} &times; {l.name}</span><span className="tabular-nums">{formatZAR(l.price_cents * l.quantity)}</span></p>)}
           <p className="flex justify-between gap-4 pt-4 mt-4 border-t border-ink/15 font-medium"><span>Total</span><span>{formatZAR(totalCents)}</span></p>

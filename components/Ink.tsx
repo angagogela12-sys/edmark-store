@@ -11,5 +11,5 @@ export default function Ink() {
     s.src = '/motion/ink.js';
     document.body.appendChild(s);
   }, []);
-  return <canvas className="ink absolute inset-0 w-full h-full" aria-hidden="true" />;
+  return <canvas data-photo="/photos/hero-valley.jpg" className="ink absolute inset-0 w-full h-full" aria-hidden="true" />;
 }

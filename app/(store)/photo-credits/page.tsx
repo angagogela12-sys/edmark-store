@@ -45,14 +45,24 @@ const PHOTOS = [
     "https://www.flickr.com/photos/flowcomm/14094536354"
   ],
   [
-    "leaf abstra",
-    "John D.",
-    "https://www.flickr.com/photos/macrophile/9624618"
-  ],
-  [
     "Misty Road",
     "Rob and Stephanie Levy",
     "https://www.flickr.com/photos/robandstephanielevy/2121725071"
+  ],
+  [
+    "Descending the valley",
+    "Damien du Toit",
+    "https://www.flickr.com/photos/coda/408776460"
+  ],
+  [
+    "Mist & Trees",
+    "Pradeep Kumbhashi",
+    "https://www.flickr.com/photos/kpradeep/4585762037"
+  ],
+  [
+    "Dorset mist",
+    "Nick Saltmarsh",
+    "https://www.flickr.com/photos/nsalt/3030564938"
   ]
 ];
 
@@ -60,7 +70,7 @@ export default function PhotoCredits() {
   return (
     <div className="page pt-10 sm:pt-16 pb-24">
       <h1 className="display mb-6">Photo credits</h1>
-      <p className="text-soft mb-10 max-w-[60ch]">Thank you to the photographers below. Their photos are used under the <a className="link" href="https://creativecommons.org/licenses/by/2.0/">Creative Commons Attribution 2.0 licence</a>, and some have been cropped.</p>
+      <p className="text-soft mb-10 max-w-[60ch]">Thank you to the photographers below. Their photos are used under the <a className="link" href="https://creativecommons.org/licenses/by/2.0/">Creative Commons Attribution 2.0 licence</a>, and some have been cropped or lightened.</p>
       <ul className="divide-y divide-line border-y border-line">
         {PHOTOS.map(([title, author, url]) => <li key={url} className="py-3"><a className="link" href={url}>{title}</a> by {author}</li>)}
       </ul>

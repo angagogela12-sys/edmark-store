@@ -3,6 +3,7 @@ import { availability, getAllProducts, priceLabel } from '@/lib/products';
 import ProductCard from '@/components/ProductCard';
 import Breathe from '@/components/Breathe';
 import Ink from '@/components/Ink';
+import Mist from '@/components/Mist';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +15,7 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden">
-        <div className="water absolute inset-x-0 bottom-0 h-[54%] sm:h-full bg-mist bg-cover bg-[70%_50%]" style={{ backgroundImage: 'url(/photos/ink-still.jpg)' }}><Ink /></div>
+        <div className="water absolute inset-x-0 bottom-0 h-[58%] sm:h-full bg-mist bg-cover bg-[70%_50%]" style={{ backgroundImage: 'url(/photos/ink-still.jpg)' }}><Ink /><Mist /><div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-white to-transparent" /></div>
         <div className="page relative grid sm:grid-cols-[1.1fr_1fr] gap-8 min-h-[min(820px,calc(100svh-68px))]">
           <div className="self-center pt-12 sm:py-16 pointer-events-none">
             <h1 className="display">Slow down.<br />Have a glass of something green.</h1>
@@ -25,14 +26,14 @@ export default async function HomePage() {
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/photos/splina-pack.webp" width={764} height={806} alt="A box and 500 ml bottle of Edmark Splina Liquid Chlorophyll"
-            className="self-end justify-self-center w-[min(72%,360px)] sm:w-[min(82%,400px)] h-auto mb-10 sm:mb-16 pointer-events-none" />
+          <img src="/photos/splina-pack.webp" width={1149} height={1145} alt="A box and 500 ml bottle of Edmark Splina Liquid Chlorophyll"
+            className="self-end justify-self-center w-[min(92%,400px)] sm:w-[min(100%,490px)] h-auto mb-6 sm:mb-12 pointer-events-none" />
         </div>
       </section>
 
       <section className="page py-20 sm:py-32 grid sm:grid-cols-[1.25fr_1fr] gap-10 sm:gap-20 items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/photos/dew.jpg" width={1024} height={685} alt="A drop of water resting in the centre of a green leaf" loading="lazy" className="w-full h-auto" />
+        <img src="/photos/dew.jpg" width={1024} height={685} alt="A drop of water resting in the centre of a green leaf" loading="lazy" className="soft w-full h-auto" />
         <div>
           <h2 className="title">Chlorophyll is what makes leaves green.</h2>
           <p className="mt-5 text-soft max-w-[44ch]">Splina is chlorophyll as a liquid. Measure a tablespoon, stir it into a glass of water and watch it turn. The box holds 500 ml, which is about 33 glasses.</p>
@@ -57,10 +58,10 @@ export default async function HomePage() {
 
       <Breathe />
 
-      <section id="delivery" className="scroll-mt-20 grid md:grid-cols-2">
+      <section id="delivery" className="page scroll-mt-20 py-16 sm:py-24 grid md:grid-cols-2 gap-6 items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/photos/protea.jpg" width={1024} height={683} alt="A white king protea in Table Mountain National Park" loading="lazy" className="w-full h-full object-cover max-h-[640px]" />
-        <div className="px-5 sm:px-14 lg:px-20 py-16 self-center max-w-2xl">
+        <img src="/photos/protea.jpg" width={1024} height={683} alt="A white king protea in Table Mountain National Park" loading="lazy" className="soft w-full aspect-square object-cover" />
+        <div className="md:pl-14 lg:pl-20 py-8">
           <h2 className="title mb-8">From us in Cape Town, to you.</h2>
           <dl className="divide-y divide-line border-y border-line">
             {[

@@ -14,7 +14,7 @@ export default function AdminBar({ here }: { here: 'orders' | 'products' }) {
           <form action={logout}><button className="py-3">Sign out</button></form>
         </div>
       </header>
-      {!getServiceClient() && <p className="page max-w-5xl w-full mt-6"><span className="block bg-mist p-4">The database is not connected yet. You are looking at sample products, and nothing can be saved.</span></p>}
+      {!getServiceClient() && <p className="page max-w-5xl w-full mt-6"><span className="block rounded-2xl bg-mist p-4">The database is not connected yet. You are looking at sample products, and nothing can be saved.</span></p>}
     </>
   );
 }
