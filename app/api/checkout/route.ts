@@ -29,7 +29,7 @@ export async function POST(request: Request) {
 
   const orderId = randomUUID();
   // Only ids and quantities go in. The database looks up the prices.
-  const { data: totalCents, error } = await db.rpc('place_order', {
+  const { data: totalCents, error } = await db.rpc('shop_place_order', {
     p_id: orderId, p_name: name, p_email: email, p_phone: phone, p_address: address, p_method: method,
     p_lines: lines.map(({ productId, quantity }) => ({ productId, quantity })),
   });

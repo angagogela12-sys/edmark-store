@@ -29,7 +29,7 @@ export async function changeStatus(form: FormData) {
   await requireAdmin();
   const id = String(form.get('id')), status = String(form.get('status'));
   if (!UUID.test(id) || !(status in STATUS_LABEL)) return;
-  const { error } = (await getServiceClient()?.rpc('set_order_status', { p_id: id, p_status: status as OrderStatus })) ?? {};
+  const { error } = (await getServiceClient()?.rpc('shop_set_order_status', { p_id: id, p_status: status as OrderStatus })) ?? {};
   if (error) throw new Error(error.message);
   revalidatePath('/admin');
 }
@@ -65,11 +65,11 @@ export async function saveProduct(_: FormState, form: FormData): Promise<FormSta
 
   if (id) {
     if (!UUID.test(id)) return { error: 'This product could not be found.' };
-    const { error } = await db.from('products').update(row).eq('id', id);
+    const { error } = await db.from('shop_products').update(row).eq('id', id);
     if (error) return { error: error.message };
   } else {
     const slug = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || randomUUID().slice(0, 8);
-    const { error } = await db.from('products').insert({ ...row, slug });
+    const { error } = await db.from('shop_products').insert({ ...row, slug });
     if (error) return { error: error.code === '23505' ? 'You already have a product with that name.' : error.message };
   }
   redirect('/admin/products');

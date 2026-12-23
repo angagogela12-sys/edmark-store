@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: { default: 'Rooted Wellness | Edmark products in Cape Town', template: '%s | Rooted Wellness' },
   description: 'Splina liquid chlorophyll and everyday Edmark products, sold and delivered in Cape Town.',
+  // Stay out of search results until the shop is really open.
+  robots: { index: process.env.NEXT_PUBLIC_SHOP_OPEN === 'true', follow: process.env.NEXT_PUBLIC_SHOP_OPEN === 'true' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

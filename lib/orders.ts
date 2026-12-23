@@ -16,14 +16,14 @@ export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 export async function getOrder(id: string): Promise<Order | null> {
   const db = getServiceClient();
   if (!db || !UUID.test(id)) return null;
-  const { data } = await db.from('orders').select('*, order_items(*)').eq('id', id).maybeSingle();
+  const { data } = await db.from('shop_orders').select('*, order_items:shop_order_items(*)').eq('id', id).maybeSingle();
   return data as Order | null;
 }
 
 export async function getRecentOrders(): Promise<Order[]> {
   const db = getServiceClient();
   if (!db) return [];
-  const { data, error } = await db.from('orders').select('*, order_items(*)').order('created_at', { ascending: false }).limit(200);
+  const { data, error } = await db.from('shop_orders').select('*, order_items:shop_order_items(*)').order('created_at', { ascending: false }).limit(200);
   if (error) throw new Error(error.message);
   return data as Order[];
 }

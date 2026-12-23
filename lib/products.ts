@@ -6,7 +6,7 @@ export * from './catalogue';
 
 export async function getAllProducts(): Promise<Product[]> {
   if (!supabase) return PLACEHOLDER_PRODUCTS;
-  const { data, error } = await supabase.from('products').select('*').eq('in_stock', true)
+  const { data, error } = await supabase.from('shop_products').select('*').eq('in_stock', true)
     .order('created_at', { ascending: true }).order('name');
   // Once connected, never fall back to made-up products.
   if (error) { console.error('Could not load products:', error.message); return []; }
@@ -21,7 +21,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 export async function getProductsForAdmin(): Promise<Product[]> {
   const db = getServiceClient();
   if (!db) return PLACEHOLDER_PRODUCTS;
-  const { data, error } = await db.from('products').select('*').order('created_at', { ascending: true }).order('name');
+  const { data, error } = await db.from('shop_products').select('*').order('created_at', { ascending: true }).order('name');
   if (error) throw new Error(error.message);
   return data as Product[];
 }

@@ -20,12 +20,12 @@ export async function POST(request: Request) {
     }
     // PayFast repeats notices, so an order that is already paid or sent stays as it is.
     if (order.status === 'pending_payment' || order.status === 'cancelled') {
-      const { data: changed, error } = await db.rpc('set_order_status', { p_id: order.id, p_status: 'paid' });
+      const { data: changed, error } = await db.rpc('shop_set_order_status', { p_id: order.id, p_status: 'paid' });
       if (error) return new Response('try again', { status: 500 });
       if (changed) await sendOrderEmails(order, 'paid');
     }
   } else if (fields.payment_status === 'CANCELLED' && order.status === 'pending_payment') {
-    const { error } = await db.rpc('set_order_status', { p_id: order.id, p_status: 'cancelled' });
+    const { error } = await db.rpc('shop_set_order_status', { p_id: order.id, p_status: 'cancelled' });
     if (error) return new Response('try again', { status: 500 });
   }
   return new Response('OK');
