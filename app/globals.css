@@ -30,7 +30,7 @@
 
 /* The heading is cut out of the leaf. When the water is running, the canvas draws both. */
 .leafwater h2 { font-size: clamp(2.9rem, 10.4vw, 8.6rem); line-height: 0.98; letter-spacing: -0.05em; padding-bottom: 0.3em; text-wrap: balance;
-  background: linear-gradient(rgb(0 40 16 / 0.4), rgb(0 40 16 / 0.4)), url(/photos/dew.jpg) 18% 12% / 220%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+  background: linear-gradient(rgb(0 40 16 / 0.25), rgb(0 40 16 / 0.25)), url(/photos/leaf.jpg) 85% 20% / 200%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .leafwater img { height: clamp(340px, 60svh, 600px); }
 .leafwater canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
 .leafwater.is-live canvas { opacity: 1; }

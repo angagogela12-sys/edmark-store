@@ -15,8 +15,8 @@ export default function LeafWater() {
     <div className="leafwater relative">
       <h2>Chlorophyll is what makes leaves green.</h2>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/photos/dew.jpg" width={2048} height={1370} alt="A drop of water resting in the centre of a green leaf" loading="lazy" className="soft w-full object-cover" />
-      <canvas data-photo="/photos/dew.jpg" aria-hidden="true" />
+      <img src="/photos/leaf.jpg" width={2048} height={1162} alt="Sunlight glowing through a green leaf, showing its fine veins" loading="lazy" className="soft w-full object-cover" />
+      <canvas data-photo="/photos/leaf.jpg" aria-hidden="true" />
     </div>
   );
 }
