@@ -3,6 +3,7 @@ import { availability, getAllProducts, priceLabel } from '@/lib/products';
 import ProductCard from '@/components/ProductCard';
 import Breathe from '@/components/Breathe';
 import Ink from '@/components/Ink';
+import LeafWater from '@/components/LeafWater';
 import Mist from '@/components/Mist';
 
 export const dynamic = 'force-dynamic';
@@ -31,17 +32,15 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="page py-20 sm:py-32 grid sm:grid-cols-[1.25fr_1fr] gap-10 sm:gap-20 items-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/photos/dew.jpg" width={1024} height={685} alt="A drop of water resting in the centre of a green leaf" loading="lazy" className="soft w-full h-auto" />
-        <div>
-          <h2 className="title">Chlorophyll is what makes leaves green.</h2>
-          <p className="mt-5 text-soft max-w-[44ch]">Splina is chlorophyll as a liquid. Measure a tablespoon, stir it into a glass of water and watch it turn. The box holds 500 ml, which is about 33 glasses.</p>
+      <section className="page pt-14 sm:pt-20 pb-20 sm:pb-32">
+        <LeafWater />
+        <div className="mt-8 sm:mt-12 grid sm:grid-cols-[1.4fr_1fr] gap-7 sm:gap-16">
+          <p className="text-lg max-w-[46ch]">Splina is chlorophyll as a liquid. Measure a tablespoon, stir it into a glass of water and watch it turn. The box holds 500 ml, which is about 33 glasses.</p>
           {splina && (
-            <p className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2">
-              <span className="text-xl">{availability(splina) === 'sold-out' ? 'Sold out' : priceLabel(splina)}</span>
-              <Link href={`/product/${splina.slug}`} className="link py-2">More about Splina</Link>
-            </p>
+            <div className="sm:text-right">
+              <p className="text-xl">{availability(splina) === 'sold-out' ? 'Sold out' : priceLabel(splina)}</p>
+              <Link href={`/product/${splina.slug}`} className="btn mt-4">More about Splina</Link>
+            </div>
           )}
         </div>
       </section>

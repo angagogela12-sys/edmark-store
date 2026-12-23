@@ -6,7 +6,7 @@ import { useCart } from './CartContext';
 export default function Header() {
   const { itemCount } = useCart();
   return (
-    <header className="sticky top-0 z-40 bg-white">
+    <header className="sticky top-0 z-40 bg-white/[0.985]">
       <div className="page flex items-center justify-between gap-5 h-[68px]">
         <Link href="/" className="font-semibold text-[19px] tracking-tight whitespace-nowrap">Rooted Wellness</Link>
         <nav aria-label="Main" className="flex items-center gap-5 sm:gap-8">

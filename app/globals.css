@@ -28,6 +28,15 @@
 
 @media (max-width: 639px) { .water { -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); } }
 
+/* The heading is cut out of the leaf. When the water is running, the canvas draws both. */
+.leafwater h2 { font-size: clamp(2.9rem, 10.4vw, 8.6rem); line-height: 0.98; letter-spacing: -0.05em; padding-bottom: 0.3em; text-wrap: balance;
+  background: linear-gradient(rgb(0 40 16 / 0.4), rgb(0 40 16 / 0.4)), url(/photos/dew.jpg) 18% 12% / 220%; -webkit-background-clip: text; background-clip: text; color: transparent; }
+.leafwater img { height: clamp(340px, 60svh, 600px); }
+.leafwater canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.leafwater.is-live canvas { opacity: 1; }
+.leafwater.is-live h2 { background: none; }
+.leafwater.is-live img { opacity: 0; }
+
 /* Mist: plain gradients moved with transform only, which stays smooth on phones. */
 .mist { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .mist i { position: absolute; width: 90%; height: 55%; background: radial-gradient(closest-side, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.24) 50%, transparent); animation: drift 46s ease-in-out infinite alternate; }
