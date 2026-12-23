@@ -1,35 +1,20 @@
 import Link from 'next/link';
-import type { Product } from '@/lib/products';
-import { formatZAR } from '@/lib/products';
-
-const categoryLabel: Record<string, string> = {
-  drink: 'Drink',
-  nourish: 'Nourish',
-  care: 'Care',
-};
+import { availability, priceLabel, productPhoto, type Product } from '@/lib/catalogue';
 
 export default function ProductCard({ product }: { product: Product }) {
+  const photo = productPhoto(product);
   return (
-    <Link
-      href={`/product/${product.slug}`}
-      className="group block bg-white border border-forest/10 rounded-sm overflow-hidden hover:border-sage transition-colors focus-ring"
-    >
-      <div className="aspect-square bg-sand flex items-center justify-center">
-        {product.image_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={product.image_url} alt={product.name} className="w-full h-full object-cover" />
-        ) : (
-          <span className="font-display italic text-forest/40 text-lg">{product.name}</span>
-        )}
+    <Link href={`/product/${product.slug}`} className="group block">
+      <div className="aspect-square overflow-hidden bg-mist mb-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={photo.src} alt="" loading="lazy"
+          className={`w-full h-full transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03] ${photo.kind === 'pack' ? 'object-contain p-[14%]' : 'object-cover'}`} />
       </div>
-      <div className="p-4">
-        <p className="text-xs uppercase tracking-wide text-sage font-semibold mb-1">
-          {categoryLabel[product.category]}
-        </p>
-        <h3 className="font-display text-lg text-ink leading-snug">{product.name}</h3>
-        <p className="text-sm text-ink/60 mt-1 mb-3">{product.description}</p>
-        <p className="font-medium text-forest">{formatZAR(product.price_cents)}</p>
+      <div className="flex flex-wrap justify-between gap-x-4">
+        <h3 className="text-[17px] sm:text-[19px] tracking-tight leading-snug group-hover:underline underline-offset-4">{product.name}</h3>
+        <p>{availability(product) === 'sold-out' ? 'Sold out' : priceLabel(product)}</p>
       </div>
+      <p className="hidden sm:block text-soft mt-1">{product.description}</p>
     </Link>
   );
 }

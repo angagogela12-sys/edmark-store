@@ -1,54 +1,60 @@
 import crypto from 'crypto';
 
-type PayfastFields = Record<string, string>;
-
-// Builds the signed field set PayFast expects for a redirect-based
-// "onsite" checkout. See https://developers.payfast.co.za for reference.
-export function buildPayfastFields(params: {
-  orderId: string;
-  amountCents: number;
-  itemName: string;
-  customerEmail: string;
-  customerFirstName: string;
-}): PayfastFields {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-
-  const fields: PayfastFields = {
-    merchant_id: process.env.PAYFAST_MERCHANT_ID || '',
-    merchant_key: process.env.PAYFAST_MERCHANT_KEY || '',
-    return_url: `${siteUrl}/order-confirmation/${params.orderId}?payment=success`,
-    cancel_url: `${siteUrl}/checkout?payment=cancelled`,
-    notify_url: `${siteUrl}/api/payfast/notify`,
-    name_first: params.customerFirstName,
-    email_address: params.customerEmail,
-    m_payment_id: params.orderId,
-    amount: (params.amountCents / 100).toFixed(2),
-    item_name: params.itemName,
-  };
-
-  const passphrase = process.env.PAYFAST_PASSPHRASE || '';
-  fields.signature = signFields(fields, passphrase);
-
-  return fields;
+// PayFast custom integration: https://developers.payfast.co.za/docs#quickstart
+// The signature covers the fields in the order they are sent (not A to Z),
+// encoded the way PHP's urlencode does it.
+export function payfastEncode(value: string): string {
+  return encodeURIComponent(value.trim())
+    .replace(/[!'()*~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`)
+    .replace(/%20/g, '+');
 }
 
-function signFields(fields: PayfastFields, passphrase: string): string {
-  const ordered = Object.keys(fields)
-    .filter((key) => fields[key] !== '' && fields[key] !== undefined)
-    .sort()
-    .map((key) => `${key}=${encodeURIComponent(fields[key]).replace(/%20/g, '+')}`)
-    .join('&');
+const md5 = (s: string) => crypto.createHash('md5').update(s).digest('hex');
+const withPassphrase = (s: string) => {
+  const passphrase = process.env.PAYFAST_PASSPHRASE;
+  return passphrase ? `${s}&passphrase=${payfastEncode(passphrase)}` : s;
+};
 
-  const withPassphrase = passphrase
-    ? `${ordered}&passphrase=${encodeURIComponent(passphrase).replace(/%20/g, '+')}`
-    : ordered;
+const baseUrl = () =>
+  process.env.PAYFAST_BASE_URL ||
+  (process.env.PAYFAST_SANDBOX === 'false' ? 'https://www.payfast.co.za' : 'https://sandbox.payfast.co.za');
+export const payfastProcessUrl = () => `${baseUrl()}/eng/process`;
+export const payfastConfigured = () => !!(process.env.PAYFAST_MERCHANT_ID && process.env.PAYFAST_MERCHANT_KEY);
 
-  return crypto.createHash('md5').update(withPassphrase).digest('hex');
+export function buildPayfastFields(order: { orderId: string; amountCents: number; itemName: string; customerEmail: string; customerFirstName: string }) {
+  const site = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const all: [string, string][] = [
+    ['merchant_id', process.env.PAYFAST_MERCHANT_ID || ''],
+    ['merchant_key', process.env.PAYFAST_MERCHANT_KEY || ''],
+    ['return_url', `${site}/order-confirmation/${order.orderId}`],
+    ['cancel_url', `${site}/checkout?payment=cancelled`],
+    ['notify_url', `${site}/api/payfast/notify`],
+    ['name_first', order.customerFirstName.slice(0, 100)],
+    ['email_address', order.customerEmail],
+    ['m_payment_id', order.orderId],
+    ['amount', (order.amountCents / 100).toFixed(2)],
+    ['item_name', order.itemName.slice(0, 100)],
+  ];
+  const fields = all.map(([k, v]) => [k, v.trim()] as [string, string]).filter(([, v]) => v !== '');
+  const signature = md5(withPassphrase(fields.map(([k, v]) => `${k}=${payfastEncode(v)}`).join('&')));
+  return [...fields, ['signature', signature] as [string, string]];
 }
 
-export function payfastProcessUrl(): string {
-  const sandbox = process.env.PAYFAST_SANDBOX !== 'false';
-  return sandbox
-    ? 'https://sandbox.payfast.co.za/eng/process'
-    : 'https://www.payfast.co.za/eng/process';
+// Checks a payment notice: signed with our passphrase, for our shop, and
+// confirmed by PayFast itself. Returns the fields, or null if it isn't genuine.
+export async function verifyPayfastNotice(rawBody: string): Promise<Record<string, string> | null> {
+  const pairs = [...new URLSearchParams(rawBody)];
+  const fields = Object.fromEntries(pairs);
+  const end = pairs.findIndex(([k]) => k === 'signature');
+  if (end < 0) return null;
+  const signed = pairs.slice(0, end).map(([k, v]) => `${k}=${payfastEncode(v)}`).join('&');
+  const expected = Buffer.from(md5(withPassphrase(signed)));
+  const given = Buffer.from(fields.signature);
+  if (expected.length !== given.length || !crypto.timingSafeEqual(expected, given)) return null;
+  if (fields.merchant_id !== process.env.PAYFAST_MERCHANT_ID) return null;
+
+  const res = await fetch(`${baseUrl()}/eng/query/validate`, {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: signed, cache: 'no-store',
+  });
+  return (await res.text()).trim().startsWith('VALID') ? fields : null;
 }

@@ -1,20 +1,14 @@
+import 'server-only';
 import { createClient } from '@supabase/supabase-js';
 
-export const supabaseConfigured =
-  !!process.env.NEXT_PUBLIC_SUPABASE_URL && !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const options = { auth: { persistSession: false, autoRefreshToken: false } };
 
-export const supabase = supabaseConfigured
-  ? createClient(
-      process.env.NEXT_PUBLIC_SUPABASE_URL as string,
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY as string
-    )
-  : null;
+export const supabase = url && anonKey ? createClient(url, anonKey, options) : null;
 
-// Server-side client with elevated access, used only in API routes for
-// writing orders. Falls back to null in demo mode.
+// Full access. Server only: never import this into a 'use client' file.
 export function getServiceClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !key) return null;
-  return createClient(url, key);
+  return url && key ? createClient(url, key, options) : null;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import type { Product } from '@/lib/products';
+import type { Product } from '@/lib/catalogue';
 
 export type CartLine = {
   productId: string;
@@ -19,6 +19,7 @@ type CartContextValue = {
   clear: () => void;
   totalCents: number;
   itemCount: number;
+  ready: boolean;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -48,7 +49,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const existing = prev.find((l) => l.productId === product.id);
       if (existing) {
         return prev.map((l) =>
-          l.productId === product.id ? { ...l, quantity: l.quantity + quantity } : l
+          l.productId === product.id ? { ...l, price_cents: product.price_cents, quantity: Math.min(99, l.quantity + quantity) } : l
         );
       }
       return [
@@ -82,7 +83,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ lines, addItem, updateQuantity, removeItem, clear, totalCents, itemCount }}
+      value={{ lines, addItem, updateQuantity, removeItem, clear, totalCents, itemCount, ready: hydrated }}
     >
       {children}
     </CartContext.Provider>

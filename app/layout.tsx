@@ -1,39 +1,19 @@
 import type { Metadata } from 'next';
-import { Fraunces, Inter } from 'next/font/google';
+import { Instrument_Sans } from 'next/font/google';
 import './globals.css';
-import { CartProvider } from '@/components/CartContext';
-import Header from '@/components/Header';
-import Footer from '@/components/Footer';
 
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  variable: '--font-fraunces',
-  weight: ['400', '500', '600'],
-  style: ['normal', 'italic'],
-});
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  weight: ['400', '500', '600', '700'],
-});
+const sans = Instrument_Sans({ subsets: ['latin'], variable: '--font-sans' });
 
 export const metadata: Metadata = {
-  title: 'Rooted Wellness | Edmark products, Cape Town',
-  description:
-    'Alkaline drinks, daily nutraceuticals and gentle personal care, delivered around Cape Town.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
+  title: { default: 'Rooted Wellness | Edmark products in Cape Town', template: '%s | Rooted Wellness' },
+  description: 'Splina liquid chlorophyll and everyday Edmark products, sold and delivered in Cape Town.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
-      <body className="font-body min-h-screen flex flex-col">
-        <CartProvider>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </CartProvider>
-      </body>
+    <html lang="en-ZA" className={sans.variable}>
+      <body className="font-sans min-h-screen flex flex-col">{children}</body>
     </html>
   );
 }

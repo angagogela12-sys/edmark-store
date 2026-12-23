@@ -4,20 +4,15 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        forest: '#1F3A2E',
-        sage: '#7A9B76',
-        sand: '#EDE6D3',
-        cream: '#FAF8F2',
-        gold: '#E8A33D',
-        ink: '#1C1C1A',
+        ink: '#16241b',
+        soft: '#56655b',
+        line: '#dce4de',
+        mist: '#f1f5f2',
+        leaf: '#0c5c2e', // the green of the Splina box
+        deep: '#07351b',
       },
-      fontFamily: {
-        display: ['var(--font-fraunces)', 'serif'],
-        body: ['var(--font-inter)', 'sans-serif'],
-      },
-      borderRadius: {
-        sm: '2px',
-      },
+      fontFamily: { sans: ['var(--font-sans)', 'system-ui', 'sans-serif'] },
+      maxWidth: { page: '1360px' },
     },
   },
   plugins: [],

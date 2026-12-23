@@ -1,53 +1,32 @@
-import { NextResponse } from 'next/server';
-import crypto from 'crypto';
 import { getServiceClient } from '@/lib/supabase';
+import { verifyPayfastNotice } from '@/lib/payfast';
+import { getOrder } from '@/lib/orders';
+import { sendOrderEmails } from '@/lib/notify';
 
-// PayFast calls this URL server-to-server after a payment completes. This is
-// the source of truth for "was this actually paid" — never trust the
-// browser redirect alone, since a customer could visit the return_url
-// without actually paying.
-// Reference: https://developers.payfast.co.za/docs#step_5_confirm_payment
-
-function verifySignature(fields: Record<string, string>, passphrase: string): boolean {
-  const { signature, ...rest } = fields;
-  const ordered = Object.keys(rest)
-    .sort()
-    .map((key) => `${key}=${encodeURIComponent(rest[key]).replace(/%20/g, '+')}`)
-    .join('&');
-  const withPassphrase = passphrase
-    ? `${ordered}&passphrase=${encodeURIComponent(passphrase).replace(/%20/g, '+')}`
-    : ordered;
-  const expected = crypto.createHash('md5').update(withPassphrase).digest('hex');
-  return expected === signature;
-}
-
+// PayFast calls this itself after a payment. It is the only thing that marks
+// an order as paid; the customer landing on the thank-you page proves nothing.
 export async function POST(request: Request) {
-  const formData = await request.formData();
-  const fields: Record<string, string> = {};
-  formData.forEach((value, key) => {
-    fields[key] = value.toString();
-  });
+  const fields = await verifyPayfastNotice(await request.text());
+  if (!fields) { console.error('PayFast notice refused: not genuine'); return new Response('refused', { status: 400 }); }
 
-  const passphrase = process.env.PAYFAST_PASSPHRASE || '';
-  const validSignature = verifySignature(fields, passphrase);
+  const db = getServiceClient();
+  const order = await getOrder(fields.m_payment_id || '');
+  if (!db || !order) return new Response('unknown order', { status: 404 });
 
-  if (!validSignature) {
-    console.error('PayFast ITN: invalid signature', fields);
-    return NextResponse.json({ error: 'invalid signature' }, { status: 400 });
+  if (fields.payment_status === 'COMPLETE') {
+    if (Math.abs(Number(fields.amount_gross) * 100 - order.total_cents) > 1) {
+      console.error(`PayFast notice refused: wrong amount for order ${order.id}`);
+      return new Response('wrong amount', { status: 400 });
+    }
+    // PayFast repeats notices, so an order that is already paid or sent stays as it is.
+    if (order.status === 'pending_payment' || order.status === 'cancelled') {
+      const { data: changed, error } = await db.rpc('set_order_status', { p_id: order.id, p_status: 'paid' });
+      if (error) return new Response('try again', { status: 500 });
+      if (changed) await sendOrderEmails(order, 'paid');
+    }
+  } else if (fields.payment_status === 'CANCELLED' && order.status === 'pending_payment') {
+    const { error } = await db.rpc('set_order_status', { p_id: order.id, p_status: 'cancelled' });
+    if (error) return new Response('try again', { status: 500 });
   }
-
-  const orderId = fields.m_payment_id;
-  const paymentStatus = fields.payment_status; // 'COMPLETE', 'FAILED', etc.
-
-  const service = getServiceClient();
-  if (service && orderId) {
-    await service
-      .from('orders')
-      .update({ status: paymentStatus === 'COMPLETE' ? 'paid' : 'cancelled' })
-      .eq('id', orderId);
-  }
-
-  // PayFast expects a 200 response with no particular body to consider the
-  // notification acknowledged.
-  return new NextResponse('OK', { status: 200 });
+  return new Response('OK');
 }
