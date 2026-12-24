@@ -19,7 +19,8 @@ const baseUrl = () =>
   process.env.PAYFAST_BASE_URL ||
   (process.env.PAYFAST_SANDBOX === 'false' ? 'https://www.payfast.co.za' : 'https://sandbox.payfast.co.za');
 export const payfastProcessUrl = () => `${baseUrl()}/eng/process`;
-export const payfastConfigured = () => !!(process.env.PAYFAST_MERCHANT_ID && process.env.PAYFAST_MERCHANT_KEY);
+// The passphrase is what makes a payment notice impossible to fake, so it is required.
+export const payfastConfigured = () => !!(process.env.PAYFAST_MERCHANT_ID && process.env.PAYFAST_MERCHANT_KEY && process.env.PAYFAST_PASSPHRASE);
 
 export function buildPayfastFields(order: { orderId: string; amountCents: number; itemName: string; customerEmail: string; customerFirstName: string }) {
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
@@ -43,6 +44,7 @@ export function buildPayfastFields(order: { orderId: string; amountCents: number
 // Checks a payment notice: signed with our passphrase, for our shop, and
 // confirmed by PayFast itself. Returns the fields, or null if it isn't genuine.
 export async function verifyPayfastNotice(rawBody: string): Promise<Record<string, string> | null> {
+  if (!payfastConfigured() || rawBody.length > 10_000) return null;
   const pairs = [...new URLSearchParams(rawBody)];
   const fields = Object.fromEntries(pairs);
   const end = pairs.findIndex(([k]) => k === 'signature');
@@ -54,7 +56,7 @@ export async function verifyPayfastNotice(rawBody: string): Promise<Record<strin
   if (fields.merchant_id !== process.env.PAYFAST_MERCHANT_ID) return null;
 
   const res = await fetch(`${baseUrl()}/eng/query/validate`, {
-    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: signed, cache: 'no-store',
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: signed, cache: 'no-store', signal: AbortSignal.timeout(10_000),
   });
   return (await res.text()).trim().startsWith('VALID') ? fields : null;
 }

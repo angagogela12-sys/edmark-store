@@ -119,6 +119,55 @@ revoke all on function shop_set_order_status(uuid, text) from public, anon, auth
 grant execute on function shop_place_order(uuid, text, text, text, text, text, jsonb) to service_role;
 grant execute on function shop_set_order_status(uuid, text) to service_role;
 
+-- Orders that were never paid give their stock back after two hours, so nobody
+-- can empty the shop with orders they don't pay for.
+create or replace function shop_release_unpaid()
+returns int language plpgsql set search_path = public as $$
+declare ids uuid[];
+begin
+  if not pg_try_advisory_xact_lock(hashtext('shop_release_unpaid')) then return 0; end if;
+  select array_agg(id) into ids from (
+    select id from shop_orders where status = 'pending_payment' and created_at < now() - interval '2 hours'
+    order by created_at limit 200 for update skip locked) late;
+  if ids is null then return 0; end if;
+  -- Same locking order as shop_place_order, so the two never block each other.
+  perform 1 from shop_products where id in (select product_id from shop_order_items where order_id = any(ids)) order by id for update;
+  update shop_products p set stock = p.stock + b.quantity
+  from (select product_id, sum(quantity)::int as quantity from shop_order_items where order_id = any(ids) group by 1) b
+  where p.id = b.product_id and p.stock is not null;
+  update shop_orders set status = 'cancelled' where id = any(ids);
+  return cardinality(ids);
+end $$;
+
+-- Counts tries (signing in, ordering, newsletter) and says when it's too many.
+create table if not exists shop_limits (
+  key text primary key,
+  tries int not null,
+  until timestamptz not null
+);
+alter table shop_limits enable row level security;
+revoke all on shop_limits from anon, authenticated;
+grant all on shop_limits to service_role;
+create or replace function shop_allow(p_key text, p_max int, p_seconds int)
+returns boolean language plpgsql set search_path = public as $$
+declare n int;
+begin
+  if random() < 0.01 then
+    delete from shop_limits where key in (select key from shop_limits where until < now() limit 500 for update skip locked);
+  end if;
+  insert into shop_limits as l (key, tries, until) values (p_key, 1, now() + make_interval(secs => p_seconds))
+  on conflict (key) do update set
+    tries = case when l.until < now() then 1 else l.tries + 1 end,
+    until = case when l.until < now() then excluded.until else l.until end
+  returning tries into n;
+  return n <= p_max;
+end $$;
+revoke all on function shop_release_unpaid() from public, anon, authenticated;
+revoke all on function shop_allow(text, int, int) from public, anon, authenticated;
+grant execute on function shop_release_unpaid() to service_role;
+grant execute on function shop_allow(text, int, int) to service_role;
+create index if not exists shop_orders_unpaid on shop_orders (created_at) where status = 'pending_payment';
+
 -- Newsletter sign-ups. Visitors can add an email and nothing else: only the
 -- server and the Supabase dashboard can read the list.
 create table if not exists shop_subscribers (

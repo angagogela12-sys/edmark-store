@@ -8,6 +8,7 @@ const PARTS: [string, string][] = [
   ['When you pay', 'You pay on PayFast’s own page. We never see or keep your card details. PayFast tells us only that your payment came through.'],
   ['When you join the newsletter', 'We keep your email address, and use it only to send you news from the shop.'],
   ['On your device', 'Your cart is remembered in your own browser. We don’t use advertising or tracking cookies.'],
+  ['To stop abuse', 'When you order, sign up or try to sign in, we count tries using a scrambled form of your internet address.'],
   ['Who else sees it', 'We don’t sell your details. The companies that run the shop for us, such as our website host, database, email service and couriers, handle them only to do that job.'],
 ];
 

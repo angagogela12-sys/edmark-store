@@ -5,7 +5,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const photo = productPhoto(product);
   return (
     <Link href={`/product/${product.slug}`} className="group block">
-      <div className={`aspect-square overflow-hidden rounded-[24px] sm:rounded-[36px] mb-4 ${photo.kind === 'pack' ? 'bg-[url(/photos/hero-valley.jpg)] bg-cover bg-right' : 'bg-mist'}`}>
+      <div className={`aspect-square overflow-hidden rounded-[24px] sm:rounded-[36px] mb-4 ${photo.kind === 'pack' ? 'bg-[url(/photos/hero-valley.webp)] bg-cover bg-right' : 'bg-mist'}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={photo.src} alt="" loading="lazy"
           className={`w-full h-full transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03] ${photo.kind === 'pack' ? 'object-contain p-[7%]' : 'object-cover'}`} />

@@ -2,24 +2,23 @@
 
 import { randomUUID } from 'crypto';
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { adminReady, checkPassword, endSession, requireAdmin, startSession } from '@/lib/admin';
+import { allow, visitor } from '@/lib/limit';
 import { getServiceClient } from '@/lib/supabase';
 import { STATUS_LABEL, UUID, type OrderStatus } from '@/lib/orders';
 import { CATEGORIES } from '@/lib/products';
 
 export type FormState = { error?: string };
 
-let failures = 0, lockedUntil = 0;
 export async function login(_: FormState, form: FormData): Promise<FormState> {
   if (!adminReady()) return { error: 'Set ADMIN_PASSWORD (12 characters or more) where the site is hosted first.' };
-  if (Date.now() < lockedUntil) return { error: 'Too many tries. Please wait a few minutes.' };
+  // Counted per visitor, so someone else guessing can't lock the owner out.
+  if (!(await allow(`login:${await visitor()}`, 10, 900))) return { error: 'Too many tries. Please wait 15 minutes.' };
   if (!checkPassword(String(form.get('password') || ''))) {
-    if (++failures >= 8) { failures = 0; lockedUntil = Date.now() + 5 * 60_000; }
     await new Promise((r) => setTimeout(r, 800));
     return { error: 'That password is not right.' };
   }
-  failures = 0;
   await startSession();
   redirect('/admin');
 }
@@ -72,5 +71,6 @@ export async function saveProduct(_: FormState, form: FormData): Promise<FormSta
     const { error } = await db.from('shop_products').insert({ ...row, slug });
     if (error) return { error: error.code === '23505' ? 'You already have a product with that name.' : error.message };
   }
+  revalidateTag('products'); // show it in the shop straight away
   redirect('/admin/products');
 }

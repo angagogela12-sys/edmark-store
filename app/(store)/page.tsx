@@ -6,7 +6,8 @@ import Ink from '@/components/Ink';
 import LeafWater from '@/components/LeafWater';
 import Mist from '@/components/Mist';
 
-export const dynamic = 'force-dynamic';
+// Made once and shared by everyone, then refreshed at most once a minute.
+export const revalidate = 60;
 
 export default async function HomePage() {
   const products = await getAllProducts();
@@ -16,7 +17,7 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden">
-        <div className="water absolute inset-x-0 bottom-0 h-[58%] sm:h-full bg-mist bg-cover bg-[70%_50%]" style={{ backgroundImage: 'url(/photos/ink-still.jpg)' }}><Ink /><Mist /><div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-white to-transparent" /></div>
+        <div className="water absolute inset-x-0 bottom-0 h-[58%] sm:h-full bg-mist bg-cover bg-[70%_50%]" style={{ backgroundImage: 'url(/photos/ink-still.webp)' }}><Ink /><Mist /><div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-white to-transparent" /></div>
         <div className="page relative grid sm:grid-cols-[1.1fr_1fr] gap-8 min-h-[min(820px,calc(100svh-68px))]">
           <div className="self-center pt-12 sm:py-16 pointer-events-none">
             <h1 className="display">Slow down.<br />Have a glass of something green.</h1>
@@ -59,7 +60,7 @@ export default async function HomePage() {
 
       <section id="delivery" className="page scroll-mt-20 py-16 sm:py-24 grid md:grid-cols-2 gap-6 items-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/photos/protea.jpg" width={1024} height={683} alt="A white king protea in Table Mountain National Park" loading="lazy" className="soft w-full aspect-square object-cover" />
+        <img src="/photos/protea.webp" width={1024} height={683} alt="A white king protea in Table Mountain National Park" loading="lazy" className="soft w-full aspect-square object-cover" />
         <div className="md:pl-14 lg:pl-20 py-8">
           <h2 className="title mb-8">From us in Cape Town, to you.</h2>
           <dl className="divide-y divide-line border-y border-line">

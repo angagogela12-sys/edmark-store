@@ -16,7 +16,7 @@ export default function AddToCartForm({ product }: { product: Product }) {
   return (
     <div className="mt-8">
       <div className="flex flex-wrap gap-3">
-        <Quantity value={quantity} max={product.stock ?? 99} onChange={setQuantity} label={`Quantity of ${product.name}`} />
+        <Quantity value={quantity} max={product.stock ?? 20} onChange={setQuantity} label={`Quantity of ${product.name}`} />
         <button className="btn flex-1 min-w-[180px]" onClick={() => { addItem(product, quantity); setAdded(true); }}>Add to cart</button>
       </div>
       {product.stock !== null && product.stock <= 5 && <p className="mt-3 text-leaf">Only {product.stock} left</p>}

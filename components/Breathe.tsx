@@ -17,7 +17,7 @@ export default function Breathe() {
   return (
     <section className="relative overflow-hidden h-[min(980px,105svh)] min-h-[520px]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/photos/valley.jpg" alt="Mist lifting off a green forest valley" loading="lazy"
+      <img src="/photos/valley.webp" alt="Mist lifting off a green forest valley" loading="lazy"
         className={`valley absolute inset-0 w-full h-full object-cover object-[50%_30%] ${word === 'Breathe in' ? 'in' : ''}`} />
       <Mist />
       <div className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-white to-transparent" />

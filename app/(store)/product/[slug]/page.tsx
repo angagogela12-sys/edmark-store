@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getProductBySlug, priceLabel, productPhoto } from '@/lib/products';
+import { getAllProducts, getProductBySlug, priceLabel, productPhoto } from '@/lib/products';
 import Mist from '@/components/Mist';
 import AddToCartForm from './AddToCartForm';
+
+export const revalidate = 60;
+export const generateStaticParams = async () => (await getAllProducts()).map(({ slug }) => ({ slug }));
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -21,7 +24,7 @@ export default async function ProductPage({ params }: Props) {
     <>
       <div className="page pt-4 sm:pt-8 pb-20 grid gap-8 md:grid-cols-[1.2fr_1fr] lg:gap-20 items-start">
         <figure>
-          <div className={`soft relative overflow-hidden aspect-square ${photo.kind === 'pack' ? 'bg-[url(/photos/hero-valley.jpg)] bg-cover bg-right' : 'bg-mist'}`}>
+          <div className={`soft relative overflow-hidden aspect-square ${photo.kind === 'pack' ? 'bg-[url(/photos/hero-valley.webp)] bg-cover bg-right' : 'bg-mist'}`}>
             {photo.kind === 'pack' && <Mist />}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={photo.src} alt={photo.kind === 'mood' ? '' : product.name} className={`w-full h-full ${photo.kind === 'pack' ? 'object-contain relative p-[8%]' : 'object-cover'}`} />

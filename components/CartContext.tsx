@@ -49,7 +49,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const existing = prev.find((l) => l.productId === product.id);
       if (existing) {
         return prev.map((l) =>
-          l.productId === product.id ? { ...l, price_cents: product.price_cents, quantity: Math.min(99, l.quantity + quantity) } : l
+          l.productId === product.id ? { ...l, price_cents: product.price_cents, quantity: Math.min(20, l.quantity + quantity) } : l
         );
       }
       return [

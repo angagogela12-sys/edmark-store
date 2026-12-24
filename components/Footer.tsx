@@ -33,7 +33,7 @@ export default async function Footer() {
     <footer className="bg-deep text-white">
       <div className="relative overflow-hidden h-[340px] sm:h-[560px] bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/photos/forest.jpg" alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+        <img src="/photos/forest.webp" alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
         <Mist />
         <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white to-transparent" />
         <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-deep to-transparent" />
@@ -51,7 +51,7 @@ export default async function Footer() {
               </ul>
             )}
           </div>
-          <Column title="Shop" links={[['Splina', '/product/splina-liquid-chlorophyll'], ['Everything', '/shop'], ...CATEGORIES.map((c): [string, string] => [c.label, `/shop?category=${c.value}`])]} />
+          <Column title="Shop" links={[['Splina', '/product/splina-liquid-chlorophyll'], ['Everything', '/shop'], ...CATEGORIES.map((c): [string, string] => [c.label, `/shop/${c.value}`])]} />
           <Column title="Help" links={[['Delivery', '/#delivery'], ['Payment', '/#delivery'], ['Your cart', '/cart'], ['Privacy', '/privacy']]} />
           <div className="col-span-2 lg:col-span-1 max-w-md">
             <h2 className="text-xl mb-4">Join our newsletter</h2>

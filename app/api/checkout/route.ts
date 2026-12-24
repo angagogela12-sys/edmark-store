@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { randomUUID } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
+import { allow, visitor } from '@/lib/limit';
 import { getServiceClient } from '@/lib/supabase';
 import { buildPayfastFields, payfastConfigured, payfastProcessUrl } from '@/lib/payfast';
 import { UUID } from '@/lib/orders';
@@ -18,12 +19,19 @@ export async function POST(request: Request) {
 
   if (!name || !phone || !address || !/^\S+@\S+\.\S+$/.test(email)) return fail('Please fill in your name, email, phone and delivery details.');
   if (!lines.length || lines.length > 50) return fail('Your cart is empty.');
-  if (lines.some((l) => !UUID.test(String(l?.productId)) || !Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > 99))
+  if (lines.some((l) => !UUID.test(String(l?.productId)) || !Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > 20))
     return fail('Something in your cart is out of date. Please remove it and add it again.');
 
   const db = getServiceClient();
   // PayFast is the only way to pay, so without it nobody can order.
   if (!db || !payfastConfigured()) return fail('Ordering is not open yet. Please check back soon.', 503);
+
+  if (!(await allow(`order:${await visitor()}`, 30, 600)) || !(await allow(`order:${createHash('sha256').update(email.toLowerCase()).digest('hex').slice(0, 32)}`, 8, 3600)))
+    return fail('That is a lot of orders in a short time. Please wait a while, or chat to us on WhatsApp.', 429);
+
+  // Orders that were never paid give their stock back after two hours.
+  const { error: releaseError } = await db.rpc('shop_release_unpaid');
+  if (releaseError) console.error('Could not release unpaid orders:', releaseError.message);
 
   const orderId = randomUUID();
   // Only ids and quantities go in. The database looks up the prices.

@@ -39,13 +39,13 @@ export const PLACEHOLDER_PRODUCTS: Product[] = [
 const STAND_INS: Record<string, string> = {
   'alka-vitality-stick': '/photos/water-glass.jpg',
   'herbal-vitality-coffee': '/photos/coffee.jpg',
-  'daily-greens-capsules': '/photos/herbs.jpg',
-  'omega-balance-softgels': '/photos/amber.jpg',
+  'daily-greens-capsules': '/photos/herbs.webp',
+  'omega-balance-softgels': '/photos/amber.webp',
   'gentle-glow-soap': '/photos/soap.jpg',
-  'herbal-toothpaste': '/photos/mint.jpg',
+  'herbal-toothpaste': '/photos/mint.webp',
 };
 const CATEGORY_STAND_INS: Record<Category, string> = {
-  drink: '/photos/water-glass.jpg', nourish: '/photos/herbs.jpg', care: '/photos/soap.jpg',
+  drink: '/photos/water-glass.jpg', nourish: '/photos/herbs.webp', care: '/photos/soap.jpg',
 };
 
 export function productPhoto(p: Product): { src: string; kind: 'photo' | 'pack' | 'mood' } {
