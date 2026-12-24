@@ -11,12 +11,14 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.45.4",
     "next": "15.5.22",
+    "qrcode": "1.5.4",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@netlify/plugin-nextjs": "5.16.13",
     "@types/node": "^20.14.9",
+    "@types/qrcode": "1.5.5",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "autoprefixer": "^10.4.19",

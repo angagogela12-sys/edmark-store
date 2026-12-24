@@ -119,6 +119,20 @@ revoke all on function shop_set_order_status(uuid, text) from public, anon, auth
 grant execute on function shop_place_order(uuid, text, text, text, text, text, jsonb) to service_role;
 grant execute on function shop_set_order_status(uuid, text) to service_role;
 
+-- Newsletter sign-ups. Visitors can add an email and nothing else: only the
+-- server and the Supabase dashboard can read the list.
+create table if not exists shop_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text unique not null check (length(email) <= 200 and email = lower(email) and email ~ '^[^\s@]+@[^\s@]+\.[^\s@]+$'),
+  created_at timestamptz not null default now()
+);
+alter table shop_subscribers enable row level security;
+revoke all on shop_subscribers from anon, authenticated;
+grant insert (email) on shop_subscribers to anon;
+grant all on shop_subscribers to service_role;
+drop policy if exists "Anyone can sign up" on shop_subscribers;
+create policy "Anyone can sign up" on shop_subscribers for insert to anon with check (length(email) between 6 and 200);
+
 -- Where product photos uploaded from the private page are kept.
 insert into storage.buckets (id, name, public) values ('product-photos', 'product-photos', true)
 on conflict (id) do nothing;

@@ -12,6 +12,8 @@ A Next.js shop with a database (Supabase), PayFast payment, and a private page a
 
 ## Good to know
 
+- Phone, WhatsApp, email and social links at the bottom of the page live in `lib/contact.ts`. Empty ones are not shown.
+- Newsletter sign-ups are in the `shop_subscribers` table in Supabase. Nothing sends newsletters yet.
 - Stock is held when an order is placed. Cancelling the order in `/admin` puts it back, so cancel PayFast orders that were never paid.
 - PayFast is the only way to pay. There is no direct bank transfer, and only PayFast's own confirmation marks an order as paid.
 - Prices come from the database, never from the customer's browser.
