@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import type { Product } from '@/lib/catalogue';
+import { productPhoto, type Product } from '@/lib/catalogue';
 
 export type CartLine = {
   productId: string;
@@ -9,6 +9,7 @@ export type CartLine = {
   name: string;
   price_cents: number;
   quantity: number;
+  image?: string;
 };
 
 type CartContextValue = {
@@ -20,6 +21,8 @@ type CartContextValue = {
   totalCents: number;
   itemCount: number;
   ready: boolean;
+  panelOpen: boolean;
+  setPanelOpen: (open: boolean) => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -27,6 +30,7 @@ const STORAGE_KEY = 'edmark-store-cart';
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [lines, setLines] = useState<CartLine[]>([]);
+  const [panelOpen, setPanelOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -49,7 +53,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const existing = prev.find((l) => l.productId === product.id);
       if (existing) {
         return prev.map((l) =>
-          l.productId === product.id ? { ...l, price_cents: product.price_cents, quantity: Math.min(20, l.quantity + quantity) } : l
+          l.productId === product.id ? { ...l, price_cents: product.price_cents, image: productPhoto(product).src, quantity: Math.min(20, l.quantity + quantity) } : l
         );
       }
       return [
@@ -60,6 +64,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           name: product.name,
           price_cents: product.price_cents,
           quantity,
+          image: productPhoto(product).src,
         },
       ];
     });
@@ -83,7 +88,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   return (
     <CartContext.Provider
-      value={{ lines, addItem, updateQuantity, removeItem, clear, totalCents, itemCount, ready: hydrated }}
+      value={{ lines, addItem, updateQuantity, removeItem, clear, totalCents, itemCount, ready: hydrated, panelOpen, setPanelOpen }}
     >
       {children}
     </CartContext.Provider>

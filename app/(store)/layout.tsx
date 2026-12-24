@@ -1,5 +1,6 @@
 import { CartProvider } from '@/components/CartContext';
 import Header from '@/components/Header';
+import CartPanel from '@/components/CartPanel';
 import Footer from '@/components/Footer';
 import WhatsAppButton from '@/components/WhatsAppButton';
 
@@ -11,6 +12,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       <main id="content" className="flex-1">{children}</main>
       <Footer />
       <WhatsAppButton />
+      <CartPanel />
     </CartProvider>
   );
 }
