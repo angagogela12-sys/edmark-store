@@ -25,21 +25,19 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="px-3 sm:px-5">
-        <div className="soft overflow-hidden bg-leaf text-ivory grid lg:grid-cols-[minmax(0,45fr)_minmax(0,55fr)] lg:h-[min(860px,calc(100svh-104px))] lg:min-h-[600px]">
-          <div className="flex flex-col justify-center lg:justify-end px-6 sm:px-12 lg:pl-11 lg:pr-6 xl:pl-14 pt-12 pb-11 lg:pb-16">
-            <h1 className="text-[clamp(3.2rem,6vw,6.4rem)] leading-[0.96] tracking-[-0.025em]">Slow down. Have a glass of something green.</h1>
-            <p className="mt-7 max-w-[36ch] text-lg text-ivory/85">Splina liquid chlorophyll, stirred into water. A small thing to do for yourself today.</p>
-            <div className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-3">
-              <Link href="/product/splina-liquid-chlorophyll" className="btn-light">See Splina</Link>
-              <Link href="/shop" className="py-3 underline underline-offset-[6px] decoration-ivory/40 hover:decoration-ivory transition-colors focus-visible:outline-ivory">Shop everything</Link>
-            </div>
-          </div>
-          <div className="relative overflow-hidden h-[430px] sm:h-[560px] lg:h-auto bg-mist bg-cover bg-[70%_50%]" style={{ backgroundImage: 'url(/photos/ink-still.webp)' }}>
-            <Ink /><Mist />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/photos/splina-pack.webp" width={1149} height={1145} alt="A box and 500 ml bottle of Edmark Splina Liquid Chlorophyll"
-              className="absolute left-1/2 -translate-x-1/2 bottom-5 sm:bottom-8 lg:bottom-[6%] h-[80%] lg:h-[70%] w-auto max-w-[94%] object-contain pointer-events-none" />
+      <section className="page relative lg:h-[min(860px,calc(100svh-84px))] lg:min-h-[600px] lg:flex lg:flex-col lg:justify-end pb-4 lg:pb-14">
+        <div className="soft relative ml-auto w-[74%] h-[440px] sm:h-[630px] overflow-hidden bg-mist bg-cover bg-[70%_50%] lg:absolute lg:right-5 lg:top-0 lg:bottom-5 lg:h-auto lg:w-[52%]" style={{ backgroundImage: 'url(/photos/ink-still.webp)' }}>
+          <Ink /><Mist />
+        </div>
+        <h1 className="hero-word absolute left-4 sm:left-9 lg:left-[52px] top-5 sm:top-6 lg:top-[3%] text-deep lg:text-leaf pointer-events-none">Splina</h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/photos/splina-pack.webp" width={1149} height={1145} alt="A box and 500 ml bottle of Edmark Splina Liquid Chlorophyll"
+          className="absolute right-7 sm:right-16 top-[178px] sm:top-[262px] w-[64%] sm:w-[46%] max-w-[340px] h-auto lg:top-auto lg:bottom-[7%] lg:right-[3.5%] lg:w-[37%] lg:max-w-[min(540px,58svh)] pointer-events-none" />
+        <div className="relative pt-8 lg:pt-0 lg:max-w-[48%]">
+          <p className="font-serif sub max-w-[18ch] lg:text-[2.1rem]">Slow down. Have a glass of something green.</p>
+          <div className="mt-6 sm:mt-8 flex flex-wrap gap-3">
+            <Link href="/product/splina-liquid-chlorophyll" className="btn grow sm:grow-0">Shop Splina</Link>
+            <Link href="/shop" className="btn-quiet grow sm:grow-0">Shop everything</Link>
           </div>
         </div>
       </section>
