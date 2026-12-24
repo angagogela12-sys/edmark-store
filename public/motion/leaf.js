@@ -4,6 +4,12 @@
    the letters, fall and land on the leaf. The page underneath is complete
    without this: it is what shows on slow devices and with reduced motion. */
 (() => {
+  // Let the page finish loading first, so the speed check below is a fair one.
+  const calm = () => new Promise((go) => {
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(() => go(), { timeout: 1500 }) : setTimeout(go, 300));
+    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+  });
+  const pause = (ms) => new Promise((go) => setTimeout(go, ms));
   const VS = `#version 300 es
   in vec2 p; out vec2 v; void main(){ v = vec2(p.x*.5+.5, .5-p.y*.5); gl_Position = vec4(p,0,1); }`;
   const VSIM = VS.replace('.5-p.y*.5', 'p.y*.5+.5');
@@ -52,12 +58,16 @@
     if (canvas.dataset.on || !stage.clientWidth || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     canvas.dataset.on = '1';
     img.onload = () => document.fonts.ready.then(() => { if (stage.isConnected && stage.clientWidth) flow(stage, canvas, img); else delete canvas.dataset.on; });
-    img.src = canvas.dataset.photo;
+    // Wait until it is properly in view, so the liquid at the top of the page has
+    // stopped and doesn't slow down the speed check.
+    new IntersectionObserver(([e], io) => { if (e.isIntersecting) { io.disconnect(); calm().then(() => { img.src = canvas.dataset.photo; }); } }, { rootMargin: '-35% 0px' }).observe(stage);
   }
 
-  function flow(stage, canvas, img) {
+  async function flow(stage, canvas, img) {
     const gl = canvas.getContext('webgl2', { antialias: false, depth: false, powerPreference: 'low-power' });
-    if (!gl || !gl.getExtension('EXT_color_buffer_float') || !gl.getExtension('OES_texture_float_linear')) return;
+    // Everything here is half-float, which WebGL2 can always smooth. Don't ask for
+    // OES_texture_float_linear: iPhones don't have it and it isn't needed.
+    if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return;
     const program = (vs, fs) => {
       const p = gl.createProgram();
       for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); }
@@ -80,11 +90,11 @@
     gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const words = texture();
     const heading = stage.querySelector('h2'), panel = stage.querySelector('img');
-    let now, was, W, H, gw, gh, dpr, box, round, spots, t = 0;
+    let now, was, W, H, gw, gh, dpr, box, round, spots, t = 0, light = 0;
 
     function build() {
       const at = canvas.getBoundingClientRect(); W = at.width; H = at.height;
-      dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.4e6 / (W * H)));
+      dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt([2.4e6, 9e5, 2.6e5][light] / (W * H)));
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
       const r = panel.getBoundingClientRect(); box = [r.left - at.left, r.top - at.top, r.right - at.left, r.bottom - at.top];
       round = parseFloat(getComputedStyle(panel).borderTopLeftRadius) || 0;
@@ -149,13 +159,26 @@
     }
 
     build();
-    // Too slow to look smooth? Leave the photo as it is.
+    // Too slow? Draw it with less detail. Leave the photo still only as a last resort.
     const settle = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
-    step(); paint(); settle();
-    const began = performance.now();
-    for (let i = 0; i < 4; i++) { step(); paint(); }
-    settle();
-    if (performance.now() - began > 90 && !window.__leafTest) return;
+    const quick = async () => {
+      const enough = light === 2 ? 220 : 130;
+      let best = Infinity;
+      for (let go = 0; go < 3 && best > enough; go++) {
+        if (go) await pause(350);
+        step(); paint(); settle();
+        const began = performance.now();
+        for (let i = 0; i < 4; i++) { step(); paint(); }
+        settle();
+        best = Math.min(best, performance.now() - began);
+      }
+      return best <= enough;
+    };
+    while (!window.__leafTest && !(await quick())) {
+      if (light === 2) { canvas.dataset.on = 'too slow'; return; }
+      light++; build();
+    }
+    canvas.dataset.on = 'detail ' + light;
 
     let seen = false, met = false, last = 0, owed = 0, from = null;
     new IntersectionObserver(([e]) => {

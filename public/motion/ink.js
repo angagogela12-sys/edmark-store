@@ -3,18 +3,28 @@
    dye darkens the way a real liquid does: thin wisps are yellow-green, deep
    parts are dark green. Falls back to the still photo behind the canvas. */
 (() => {
+  // Let the page finish loading first, so the speed check below is a fair one.
+  const calm = () => new Promise((go) => {
+    const idle = () => (window.requestIdleCallback ? requestIdleCallback(() => go(), { timeout: 1500 }) : setTimeout(go, 300));
+    if (document.readyState === 'complete') idle(); else addEventListener('load', idle, { once: true });
+  });
+  const pause = (ms) => new Promise((go) => setTimeout(go, ms));
   function start(canvas) {
     // The liquid is seen in front of this photo.
     const img = new Image();
     img.onload = () => { if (canvas.isConnected) pour(canvas, img); };
     img.src = canvas.dataset.photo;
   }
-  function pour(canvas, img) {
+  async function pour(canvas, img) {
     if (canvas.dataset.ink || !canvas.clientWidth) return;
     canvas.dataset.ink = 'on';
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    await calm();
+    if (!canvas.isConnected || !canvas.clientWidth) { delete canvas.dataset.ink; return; }
     const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
-    if (!gl || !gl.getExtension('EXT_color_buffer_float') || !gl.getExtension('OES_texture_float_linear')) return;
+    // Everything here is half-float, which WebGL2 can always smooth. Don't ask for
+    // OES_texture_float_linear: iPhones don't have it and it isn't needed.
+    if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return;
 
     const VS = `#version 300 es
     in vec2 p; out vec2 v; void main(){ v = p*.5+.5; gl_Position = vec4(p,0,1); }`;
@@ -76,13 +86,15 @@
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     for (const [k, x] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, x);
     let vel, dye, prs, dv, cu, asp;
+    // 0 is full detail; slower devices get a lighter version
+    let light = 0;
     function build() {
       for (const t of [vel?.r, vel?.w, dye?.r, dye?.w, prs?.r, prs?.w, dv, cu]) if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
       asp = canvas.clientWidth / canvas.clientHeight || 1;
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(devicePixelRatio || 1, [1.5, 1, 0.7][light]);
       canvas.width = canvas.clientWidth * dpr; canvas.height = canvas.clientHeight * dpr;
       const size = (n) => (asp > 1 ? [Math.round(n * asp), n] : [n, Math.round(n / asp)]);
-      const [sw, sh] = size(144), [dw, dh] = size(asp > 1 ? 640 : 420);
+      const [sw, sh] = size([144, 112, 80][light]), [dw, dh] = size((asp > 1 ? [640, 420, 300] : [420, 320, 240])[light]);
       vel = pair(sw, sh); prs = pair(sw, sh); dv = target(sw, sh); cu = target(sw, sh); dye = pair(dw, dh);
     }
     function run(name, out, a, b, set) {
@@ -118,7 +130,7 @@
       run('swirl', vel.w, vel.r, cu); vel.swap();
       run('force', vel.w, vel.r, dye.r, (u) => gl.uniform1f(u.t, t)); vel.swap();
       run('div', dv, vel.r);
-      for (let i = 0; i < 22; i++) { run('press', prs.w, prs.r, dv); prs.swap(); }
+      for (let i = 0; i < [22, 14, 10][light]; i++) { run('press', prs.w, prs.r, dv); prs.swap(); }
       run('grad', vel.w, vel.r, prs.r); vel.swap();
       run('advect', vel.w, vel.r, vel.r, (u) => gl.uniform1f(u.fade, 1)); vel.swap();
       run('advect', dye.w, vel.r, dye.r, (u) => gl.uniform1f(u.fade, Math.exp(-dt * 0.05))); dye.swap();
@@ -126,14 +138,28 @@
     const paint = () => run('show', null, dye.r, photo, (u) => gl.uniform1f(u.pic, photo.w / photo.h));
 
     build();
-    // Time a few steps. If this device can't do them smoothly, keep the still.
+    // Time a few steps, a few times over. Go lighter if they are slow, and keep
+    // the still only if even the lightest version can't move.
     dt = 1 / 45;
     const settle = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, new Float32Array(4));
-    step(); settle();
-    const began = performance.now();
-    for (let i = 0; i < 4; i++) step();
-    settle();
-    if (performance.now() - began > 80 && !window.__inkTest) return;
+    const quick = async () => {
+      const enough = light === 2 ? 190 : 110;
+      let best = Infinity;
+      for (let go = 0; go < 3 && best > enough; go++) {
+        if (go) await pause(350);
+        step(); settle();
+        const began = performance.now();
+        for (let i = 0; i < 4; i++) step();
+        settle();
+        best = Math.min(best, performance.now() - began);
+      }
+      return best <= enough;
+    };
+    while (!window.__inkTest && !(await quick())) {
+      if (light === 2) { canvas.dataset.ink = 'too slow'; return; }
+      light++; build();
+    }
+    canvas.dataset.ink = 'detail ' + light;
     // Get to mid-pour a little at a time, behind the still, so the page never freezes.
     let warm = window.__inkTest ? 1 : 38;
     function frame(now) {
