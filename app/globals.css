@@ -13,8 +13,6 @@
   .page { @apply max-w-page mx-auto px-5 sm:px-10 lg:px-16; }
   .band { @apply py-20 sm:py-28 lg:py-36; }
   .display { font-size: clamp(2.9rem, 5.6vw, 5.4rem); line-height: 1; letter-spacing: -0.02em; }
-  .hero-word { font-size: min(38vw, 16.5rem); line-height: 1; letter-spacing: -0.035em; }
-  @media (min-width: 1024px) { .hero-word { font-size: min(26vw, 52svh, 25rem); } }
   .title { font-size: clamp(2.2rem, 4vw, 3.75rem); line-height: 1.04; }
   .sub { font-size: clamp(1.5rem, 2vw, 1.85rem); line-height: 1.15; }
   .btn { @apply inline-flex items-center justify-center min-h-[52px] px-7 sm:px-9 rounded-full bg-leaf text-ivory font-medium transition-colors duration-300 hover:bg-deep disabled:bg-mist disabled:text-soft disabled:cursor-not-allowed; }
