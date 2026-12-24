@@ -3,7 +3,7 @@
 export const CONTACT = {
   area: 'Cape Town, South Africa',
   phone: '',
-  whatsapp: '', // also makes the WhatsApp QR code
+  whatsapp: '+27 71 759 2222', // also makes the WhatsApp QR code
   email: '',
   instagram: '', // full links, like https://www.instagram.com/yourname
   facebook: '',
