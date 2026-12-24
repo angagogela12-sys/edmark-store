@@ -17,19 +17,19 @@ export default async function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden">
-        <div className="water absolute inset-x-0 bottom-0 h-[58%] sm:h-full bg-mist bg-cover bg-[70%_50%]" style={{ backgroundImage: 'url(/photos/ink-still.webp)' }}><Ink /><Mist /><div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-white to-transparent" /></div>
+        <div className="water absolute inset-x-0 bottom-0 h-[58%] sm:h-full bg-mist bg-cover bg-[70%_50%]" style={{ backgroundImage: 'url(/photos/hero-valley.webp)' }}><Ink /><Mist /><div className="absolute inset-x-0 bottom-0 h-1/4 bg-gradient-to-t from-white to-transparent" /></div>
         <div className="page relative grid sm:grid-cols-[1.1fr_1fr] gap-8 min-h-[min(820px,calc(100svh-68px))]">
           <div className="self-center pt-12 sm:py-16 pointer-events-none">
             <h1 className="display">Slow down.<br />Have a glass of something green.</h1>
             <p className="mt-6 text-lg max-w-[36ch]">Splina liquid chlorophyll, stirred into water. A small thing to do for yourself today.</p>
-            <div className="mt-8 flex flex-wrap gap-3 pointer-events-auto">
-              <Link href="/product/splina-liquid-chlorophyll" className="btn">See Splina</Link>
-              <Link href="/shop" className="btn-quiet bg-white/70">Shop everything</Link>
+            <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pointer-events-auto">
+              <Link href="/product/splina-liquid-chlorophyll" className="btn btn-big">See Splina</Link>
+              <Link href="/shop" className="btn-quiet btn-big bg-white/70">Shop everything</Link>
             </div>
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/photos/splina-pack.webp" width={1149} height={1145} alt="A box and 500 ml bottle of Edmark Splina Liquid Chlorophyll"
-            className="self-end justify-self-center w-[min(92%,400px)] sm:w-[min(100%,490px)] h-auto mb-6 sm:mb-12 pointer-events-none" />
+            data-ink-from className="self-end justify-self-center w-[min(92%,400px)] sm:w-[min(100%,490px)] h-auto mb-6 sm:mb-12 pointer-events-none" />
         </div>
       </section>
 

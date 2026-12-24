@@ -34,12 +34,12 @@
     const shaders = {
       // carry a field along the flow
       advect: `uniform float fade; void main(){ vec2 u = texture(a,v).xy; o = texture(b, v - dt*u/vec2(asp,1.)) * fade; }`,
-      // the liquid is heavier than water, so it sinks; add gentle swirl
+      // the liquid drifts upwards, slowly; add gentle swirl
       force: `uniform float t; void main(){ vec2 u = texture(a,v).xy; float d = min(texture(b,v).x,1.2);
         float l=texture(b,v-vec2(px.x,0)).x, r=texture(b,v+vec2(px.x,0)).x;
-        u.y -= dt*d*.3; u.x += dt*(l-r)*.35;
+        u.y += dt*d*.03; u.x += dt*(l-r)*.35;
         u += dt*.018*vec2(sin(v.y*7.+t*.31)+sin(v.y*15.-t*.23), cos(v.x*6.*asp-t*.27));
-        o = vec4(u*(1.-dt*.22),0,1); }`,
+        o = vec4(u*(1.-dt*.5),0,1); }`,
       curl: `void main(){ float l=texture(a,v-vec2(px.x,0)).y,r=texture(a,v+vec2(px.x,0)).y,d=texture(a,v-vec2(0,px.y)).x,u=texture(a,v+vec2(0,px.y)).x; o=vec4((r-l)-(u-d),0,0,1);} `,
       swirl: `void main(){ float l=abs(texture(b,v-vec2(px.x,0)).x),r=abs(texture(b,v+vec2(px.x,0)).x),d=abs(texture(b,v-vec2(0,px.y)).x),u=abs(texture(b,v+vec2(0,px.y)).x),c=texture(b,v).x;
         vec2 g=vec2(u-d,l-r); g/=length(g)+1e-4; o=vec4(texture(a,v).xy+g*c*dt*2.2,0,1);} `,
@@ -48,9 +48,9 @@
       press: `void main(){ o=vec4((texture(a,v-vec2(px.x,0)).x+texture(a,v+vec2(px.x,0)).x+texture(a,v-vec2(0,px.y)).x+texture(a,v+vec2(0,px.y)).x-texture(b,v).x)*.25,0,0,1);} `,
       grad: `void main(){ vec2 g=vec2(texture(b,v+vec2(px.x,0)).x-texture(b,v-vec2(px.x,0)).x,texture(b,v+vec2(0,px.y)).x-texture(b,v-vec2(0,px.y)).x); o=vec4(texture(a,v).xy-.5*g,0,1);} `,
       splat: `uniform vec2 at; uniform vec3 add; uniform float rad; void main(){ vec2 q=(v-at)*vec2(asp,1.); o=texture(a,v)+vec4(add*exp(-dot(q,q)/rad),0); }`,
-      show: `uniform float pic; void main(){ float d=texture(a,v).x; float l=texture(a,v-vec2(px.x*2.,0)).x,r=texture(a,v+vec2(px.x*2.,0)).x,n=texture(a,v+vec2(0,px.y*2.)).x,s=texture(a,v-vec2(0,px.y*2.)).x;
+      show: `uniform float pic; uniform vec4 near; void main(){ float m=1.-smoothstep(.45,1.,length((v-near.xy)/near.zw)); float d=texture(a,v).x*m; float l=texture(a,v-vec2(px.x*2.,0)).x,r=texture(a,v+vec2(px.x*2.,0)).x,n=texture(a,v+vec2(0,px.y*2.)).x,s=texture(a,v-vec2(0,px.y*2.)).x;
         vec2 cover=asp>pic?vec2(1.,pic/asp):vec2(asp/pic,1.); vec3 water=texture(b,(v-.5)*cover+.5).rgb;
-        vec3 c=water*exp(-d*vec3(2.35,.86,1.95)); float lit=clamp((l-r)*.5+(n-s)*-.7,-.1,.1); c*=1.+lit*.45;
+        vec3 c=water*exp(-d*vec3(2.35,.86,1.95)); float lit=clamp((l-r)*.5+(n-s)*-.7,-.1,.1); c*=1.+lit*.45*m;
         c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)/255.; o=vec4(c,1); }`,
     };
     const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -88,7 +88,16 @@
     let vel, dye, prs, dv, cu, asp;
     // 0 is full detail; slower devices get a lighter version
     let light = 0;
+    // Where the product stands, in canvas units with y pointing up.
+    let from = { x: 0.7, y: 0.45, w: 0.3, h: 0.5 };
+    // across and up from the middle of the product, which way it leans, and when it starts
+    const CURLS = [[-0.38, 0.16, -0.7, 0.6], [0.06, 0.36, 0.1, 2.7], [0.34, 0.12, 0.7, 4.8]];
     function build() {
+      const pack = document.querySelector('[data-ink-from]');
+      if (pack && pack.clientWidth) {
+        const p = pack.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+        from = { x: (p.left + p.width / 2 - c.left) / c.width, y: 1 - (p.top + p.height / 2 - c.top) / c.height, w: p.width / c.width, h: p.height / c.height };
+      }
       for (const t of [vel?.r, vel?.w, dye?.r, dye?.w, prs?.r, prs?.w, dv, cu]) if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fb); }
       asp = canvas.clientWidth / canvas.clientHeight || 1;
       const dpr = Math.min(devicePixelRatio || 1, [1.5, 1, 0.7][light]);
@@ -114,13 +123,15 @@
 
     function step() {
       t += dt;
-      // one slow pour, a pause, then another
-      const wide = asp > 1, c = t % 19, on = c < 8;
-      if (on) {
-        const x = (wide ? 0.575 : 0.6) + Math.sin(t * 0.9) * 0.012 + Math.sin(t * 2.3) * 0.005;
-        const e = Math.pow(Math.sin((c / 8) * Math.PI), 0.6) * (0.75 + 0.25 * Math.sin(t * 5.1));
-        splat(dye, x, 1.0, [dt * 32 * e, 0, 0], 0.00055);
-        splat(vel, x, 0.985, [Math.sin(t * 1.7) * dt * 0.5, -dt * 9 * e, 0], 0.0009);
+      // It blooms from behind the product: three soft curls that swell and rest in
+      // turn. The product hides where each one starts.
+      for (const [across, up, lean, wait] of CURLS) {
+        const e = Math.pow(Math.max(0, Math.sin(t * 0.42 + wait)), 1.5) * (0.8 + 0.2 * Math.sin(t * 3.1 + wait));
+        if (e < 0.02) continue;
+        const x = from.x + from.w * across, y = from.y + from.h * up + Math.sin(t * 0.7 + wait) * 0.01;
+        const a = lean + Math.sin(t * 0.55 + wait * 2) * 0.35 + Math.sin(t * 1.9 + wait) * 0.3;
+        splat(dye, x, y, [dt * 13 * e, 0, 0], 0.00034);
+        splat(vel, x, y, [Math.sin(a) * dt * 4.2 * e, Math.cos(a) * dt * 4.2 * e, 0], 0.0011);
       }
       if (mouse) {
         splat(vel, mouse.x, mouse.y, [mouse.dx * 2.2, mouse.dy * 2.2, 0], 0.0035);
@@ -133,9 +144,13 @@
       for (let i = 0; i < [22, 14, 10][light]; i++) { run('press', prs.w, prs.r, dv); prs.swap(); }
       run('grad', vel.w, vel.r, prs.r); vel.swap();
       run('advect', vel.w, vel.r, vel.r, (u) => gl.uniform1f(u.fade, 1)); vel.swap();
-      run('advect', dye.w, vel.r, dye.r, (u) => gl.uniform1f(u.fade, Math.exp(-dt * 0.05))); dye.swap();
+      run('advect', dye.w, vel.r, dye.r, (u) => gl.uniform1f(u.fade, Math.exp(-dt * 0.13))); dye.swap();
     }
-    const paint = () => run('show', null, dye.r, photo, (u) => gl.uniform1f(u.pic, photo.w / photo.h));
+    const paint = () => run('show', null, dye.r, photo, (u) => {
+      gl.uniform1f(u.pic, photo.w / photo.h);
+      // it thins out to nothing a little way from the product
+      gl.uniform4f(u.near, from.x, from.y + from.h * 0.12, from.w * 1.1, from.h * 0.86);
+    });
 
     build();
     // Time a few steps, a few times over. Go lighter if they are slow, and keep
@@ -160,7 +175,7 @@
       light++; build();
     }
     canvas.dataset.ink = 'detail ' + light;
-    // Get to mid-pour a little at a time, behind the still, so the page never freezes.
+    // Get to mid-bloom a little at a time, behind the still, so the page never freezes.
     let warm = window.__inkTest ? 1 : 38;
     function frame(now) {
       if (!canvas.isConnected) return;
