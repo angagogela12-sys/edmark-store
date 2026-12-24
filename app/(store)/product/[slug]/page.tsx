@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getAllProducts, getProductBySlug, priceLabel, productPhoto } from '@/lib/products';
-import Mist from '@/components/Mist';
 import AddToCartForm from './AddToCartForm';
 
 export const revalidate = 60;
@@ -24,11 +23,20 @@ export default async function ProductPage({ params }: Props) {
     <>
       <div className="page pt-4 sm:pt-8 pb-20 grid gap-8 md:grid-cols-[1.2fr_1fr] lg:gap-20 items-start">
         <figure>
-          <div className={`soft relative overflow-hidden aspect-square ${photo.kind === 'pack' ? 'bg-[url(/photos/hero-valley.webp)] bg-cover bg-right' : 'bg-mist'}`}>
-            {photo.kind === 'pack' && <Mist />}
+          <div className={`soft relative overflow-hidden aspect-square bg-mist`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={photo.src} alt={photo.kind === 'mood' ? '' : product.name} className={`w-full h-full ${photo.kind === 'pack' ? 'object-contain relative p-[8%]' : 'object-cover'}`} />
+            <img src={photo.src} alt={photo.kind === 'mood' ? '' : product.name} className={`w-full h-full object-cover ${photo.kind === 'scene' ? 'object-[70%_50%]' : ''}`} />
           </div>
+          {isSplina && (
+            <div className="grid grid-cols-2 gap-3 sm:gap-6 mt-3 sm:mt-6">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/photos/splina-beach.webp" alt="Splina and a glass of it on the beach, with Table Mountain behind" loading="lazy" className="w-full aspect-square object-cover object-[48%_50%] rounded-[24px] sm:rounded-[36px]" />
+              <div className="aspect-square rounded-[24px] sm:rounded-[36px] bg-cover bg-right" style={{ backgroundImage: 'url(/photos/hero-valley.webp)' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/photos/splina-pack.webp" alt="The Splina box and 500 ml bottle" loading="lazy" className="w-full h-full object-contain p-[8%]" />
+              </div>
+            </div>
+          )}
           {photo.kind === 'mood' && <figcaption className="text-soft text-[15px] mt-3">A photo of the product itself is on its way.</figcaption>}
         </figure>
         <div className="md:sticky md:top-24 md:pt-6">

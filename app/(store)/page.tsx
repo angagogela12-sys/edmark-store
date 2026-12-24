@@ -46,6 +46,12 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="page pb-24 sm:pb-36">
+        <h2 className="title mb-8 sm:mb-12">Take it to the beach.</h2>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/photos/beach-friends.webp" width={1800} height={1011} alt="Two friends laughing on a Cape Town beach with glasses of Splina" loading="lazy" className="soft w-full aspect-[4/3] sm:aspect-[16/9] object-cover" />
+      </section>
+
       <section className="page pb-20 sm:pb-28">
         <div className="flex flex-wrap items-baseline justify-between gap-4 mb-8 sm:mb-12">
           <h2 className="title">Everyday things, done simply</h2>

@@ -74,6 +74,7 @@ export default function PhotoCredits() {
       <ul className="divide-y divide-line border-y border-line">
         {PHOTOS.map(([title, author, url]) => <li key={url} className="py-3"><a className="link" href={url}>{title}</a> by {author}</li>)}
       </ul>
+      <p className="mt-10 text-soft max-w-[60ch]">The photos of Splina on wet stone, on the beach and with two friends were made with AI from a picture of the real bottle. The people in them are not customers.</p>
     </div>
   );
 }

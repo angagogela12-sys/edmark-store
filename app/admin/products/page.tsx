@@ -21,7 +21,7 @@ export default async function ProductsPage() {
               <li key={p.id}>
                 <Link href={`/admin/products/${p.id}`} className="py-4 flex items-center gap-5 hover:bg-mist">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={photo.src} alt="" className={`w-16 h-16 flex-none rounded-2xl bg-mist ${photo.kind === 'pack' ? 'object-contain p-1' : 'object-cover'}`} />
+                  <img src={photo.src} alt="" className={`w-16 h-16 flex-none rounded-2xl bg-mist ${photo.kind === 'scene' ? 'object-cover object-[70%_50%]' : 'object-cover'}`} />
                   <span className="flex-1 min-w-0"><span className="block font-medium">{p.name}</span>
                     <span className="block text-soft">{priceLabel(p)}, {p.stock === null ? 'stock not counted' : p.stock === 0 ? 'sold out' : `${p.stock} in stock`}{!p.in_stock && ', hidden'}{photo.kind === 'mood' && ', needs a photo'}</span></span>
                   <span className="link pr-3">Edit</span>

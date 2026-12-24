@@ -48,9 +48,9 @@ const CATEGORY_STAND_INS: Record<Category, string> = {
   drink: '/photos/water-glass.jpg', nourish: '/photos/herbs.webp', care: '/photos/soap.jpg',
 };
 
-export function productPhoto(p: Product): { src: string; kind: 'photo' | 'pack' | 'mood' } {
+export function productPhoto(p: Product): { src: string; kind: 'photo' | 'scene' | 'mood' } {
   if (p.image_url) return { src: p.image_url, kind: 'photo' };
-  if (p.slug === 'splina-liquid-chlorophyll') return { src: '/photos/splina-pack.webp', kind: 'pack' };
+  if (p.slug === 'splina-liquid-chlorophyll') return { src: '/photos/splina-stone.webp', kind: 'scene' };
   return { src: STAND_INS[p.slug] ?? CATEGORY_STAND_INS[p.category], kind: 'mood' };
 }
 
