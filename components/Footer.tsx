@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import QRCode from 'qrcode';
+import Mist from './Mist';
 import Newsletter from './Newsletter';
 import { CATEGORIES } from '@/lib/catalogue';
 import { CONTACT, WHATSAPP_ICON, whatsappLink } from '@/lib/contact';
@@ -14,10 +15,10 @@ const ICONS: Record<string, string> = {
 function Column({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <nav aria-label={title}>
-      <h2 className="text-2xl mb-4">{title}</h2>
+      <h2 className="text-xl mb-4">{title}</h2>
       <ul>
         {links.map(([label, href]) => (
-          <li key={label}><Link className="group inline-block py-1.5 focus-visible:outline-ivory" href={href}><span className="group-hover:underline underline-offset-4">{label}</span></Link></li>
+          <li key={label}><Link className="group inline-flex gap-2.5 py-1.5 focus-visible:outline-white" href={href}><span aria-hidden="true" className="text-fresh transition-transform duration-300 group-hover:translate-x-1">&rsaquo;</span><span className="group-hover:underline underline-offset-4">{label}</span></Link></li>
         ))}
       </ul>
     </nav>
@@ -26,53 +27,54 @@ function Column({ title, links }: { title: string; links: [string, string][] }) 
 
 export default async function Footer() {
   const social = ([['WhatsApp', whatsappLink], ['Instagram', CONTACT.instagram], ['Facebook', CONTACT.facebook], ['TikTok', CONTACT.tiktok]] as const).filter(([, href]) => href);
-  const qr = whatsappLink ? await QRCode.toString(whatsappLink, { type: 'svg', margin: 2, color: { dark: '#1C3325', light: '#F7F5EF' } }) : '';
+  const qr = whatsappLink ? await QRCode.toString(whatsappLink, { type: 'svg', margin: 2, color: { dark: '#07351b', light: '#ffffff' } }) : '';
   const contact = ([['Phone', CONTACT.phone, `tel:${CONTACT.phone.replace(/[^\d+]/g, '')}`], ['WhatsApp', CONTACT.whatsapp, whatsappLink], ['Email', CONTACT.email, `mailto:${CONTACT.email}`]] as const).filter(([, value]) => value);
   return (
-    <footer>
-      <section aria-labelledby="news" className="bg-fresh text-deep">
-        <div className="page py-16 sm:py-24 grid lg:grid-cols-[1.2fr_1fr] gap-x-20 gap-y-8 items-end">
-          <div><h2 id="news" className="title">Join our newsletter</h2><p className="mt-4 max-w-[44ch]">Hear about new products and specials. You can leave whenever you like.</p></div>
-          <Newsletter />
-        </div>
-      </section>
-      <div className="bg-deep text-ivory">
-      <div className="page pt-16 sm:pt-24 pb-10">
-        <div className="grid gap-x-12 gap-y-12 grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.2fr]">
+    <footer className="bg-deep text-white">
+      <div className="relative overflow-hidden h-[340px] sm:h-[560px] bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/photos/forest.webp" alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />
+        <Mist />
+        <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-deep to-transparent" />
+      </div>
+      <div className="page pt-6 pb-10">
+        <div className="grid gap-x-12 gap-y-12 grid-cols-2 lg:grid-cols-[1.25fr_1fr_1fr_1.25fr]">
           <div className="col-span-2 lg:col-span-1">
-            <p className="font-serif text-[2.4rem] leading-none mb-5">Rooted Wellness</p>
-            <p className="text-ivory/80">An independent Edmark reseller.</p>
-            <p className="text-ivory/80">{CONTACT.area}</p>
+            <p className="font-semibold text-2xl tracking-tight mb-4">Rooted Wellness</p>
+            <p className="text-white/80 max-w-[30ch]">An independent Edmark reseller.</p>
+            <p className="text-white/80">{CONTACT.area}</p>
+            {contact.length > 0 && <div className="mt-5">{contact.map(([label, value, href]) => <p key={label} className="py-0.5 break-words">{label}: <a className="hover:underline underline-offset-4" href={href}>{value}</a></p>)}</div>}
             {social.length > 0 && (
-              <ul className="flex gap-1 mt-5 -ml-2.5">
-                {social.map(([name, href]) => <li key={name}><a href={href} aria-label={name} className="grid place-items-center w-11 h-11 rounded-full transition-colors duration-300 hover:bg-ivory/15"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={ICONS[name]} /></svg></a></li>)}
+              <ul className="flex gap-1 mt-4 -ml-2.5">
+                {social.map(([name, href]) => <li key={name}><a href={href} aria-label={name} className="grid place-items-center w-11 h-11 rounded-full transition-colors duration-300 hover:bg-white/15"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={ICONS[name]} /></svg></a></li>)}
               </ul>
             )}
           </div>
-          <Column title="Shop" links={[['Everything', '/shop'], ...CATEGORIES.map((c): [string, string] => [c.label, `/shop/${c.value}`]), ['Splina', '/product/splina-liquid-chlorophyll']]} />
-          <Column title="Help" links={[['Our story', '/#story'], ['Delivery', '/#delivery'], ['Your cart', '/cart'], ['Privacy', '/privacy']]} />
-          <div className="col-span-2 lg:col-span-1">
-            <h2 className="text-2xl mb-4">Talk to us</h2>
-            {contact.map(([label, value, href]) => <p key={label} className="py-1 break-words text-ivory/80">{label}: <a className="text-ivory hover:underline underline-offset-4" href={href}>{value}</a></p>)}
+          <Column title="Shop" links={[['Splina', '/product/splina-liquid-chlorophyll'], ['Everything', '/shop'], ...CATEGORIES.map((c): [string, string] => [c.label, `/shop/${c.value}`])]} />
+          <Column title="Help" links={[['Delivery', '/#delivery'], ['Payment', '/#delivery'], ['Your cart', '/cart'], ['Privacy', '/privacy']]} />
+          <div className="col-span-2 lg:col-span-1 max-w-md">
+            <h2 className="text-xl mb-4">Join our newsletter</h2>
+            <p className="text-white/80 mb-5">Hear about new products and specials. You can leave whenever you like.</p>
+            <Newsletter />
             {qr && (
-              <a href={whatsappLink} className="hidden sm:flex items-center gap-4 mt-5">
-                <span className="block w-24 h-24 shrink-0 rounded-2xl overflow-hidden bg-ivory" aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} />
-                <span className="text-ivory/80 max-w-[14ch]">Scan to chat on WhatsApp</span>
+              <a href={whatsappLink} className="flex items-center gap-4 mt-7">
+                <span className="block w-24 h-24 shrink-0 rounded-2xl overflow-hidden bg-white" aria-hidden="true" dangerouslySetInnerHTML={{ __html: qr }} />
+                <span className="text-white/80">Scan to chat to us on WhatsApp.</span>
               </a>
             )}
           </div>
         </div>
-        <div className="border-t border-ivory/20 mt-16 pt-8 text-[15px] pb-16 sm:pb-0">
-          <p className="text-ivory/75 max-w-[80ch]">
+        <div className="border-t border-white/20 mt-14 pt-8 text-center text-[15px]">
+          <p className="text-white/75 max-w-[75ch] mx-auto">
             These products are not medicine and are not meant to diagnose, treat or cure anything. If you are pregnant, breastfeeding,
             on medication or under a doctor&rsquo;s care, check with your doctor or pharmacist first.
           </p>
-          <p className="mt-6 flex flex-wrap gap-x-6">
+          <p className="mt-6 flex flex-wrap justify-center gap-x-6">
             {[['Home', '/'], ['Privacy policy', '/privacy'], ['Photo credits', '/photo-credits']].map(([label, href]) => <Link key={href} className="py-1.5 hover:underline underline-offset-4" href={href}>{label}</Link>)}
           </p>
-          <p className="mt-2 text-ivory/75">&copy; {new Date().getFullYear()} Rooted Wellness</p>
+          <p className="mt-2 text-white/75">&copy; {new Date().getFullYear()} Rooted Wellness</p>
         </div>
-      </div>
       </div>
     </footer>
   );

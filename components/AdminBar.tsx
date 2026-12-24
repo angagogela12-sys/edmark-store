@@ -6,7 +6,7 @@ export default function AdminBar({ here }: { here: 'orders' | 'products' }) {
   const c = 'py-3 border-b-2 border-transparent aria-[current=page]:border-leaf aria-[current=page]:font-medium';
   return (
     <>
-      <header className="border-b border-line bg-ivory sticky top-0 z-10">
+      <header className="border-b border-line bg-white sticky top-0 z-10">
         <div className="page max-w-5xl flex flex-wrap items-center gap-x-7">
           <Link href="/admin" className={c} aria-current={here === 'orders' ? 'page' : undefined}>Orders</Link>
           <Link href="/admin/products" className={c} aria-current={here === 'products' ? 'page' : undefined}>Products</Link>

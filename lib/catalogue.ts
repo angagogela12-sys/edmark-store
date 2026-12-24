@@ -13,10 +13,10 @@ export type Product = {
   stock: number | null;
 };
 
-export const CATEGORIES: { value: Category; label: string; line: string; photo: string }[] = [
-  { value: 'drink', label: 'Drink', line: 'To stir, sip and pour.', photo: '/photos/splina-beach.webp' },
-  { value: 'nourish', label: 'Nourish', line: 'Capsules and softgels.', photo: '/photos/herbs.webp' },
-  { value: 'care', label: 'Care', line: 'For the basin and the shower.', photo: '/photos/mint.webp' },
+export const CATEGORIES: { value: Category; label: string }[] = [
+  { value: 'drink', label: 'Drink' },
+  { value: 'nourish', label: 'Nourish' },
+  { value: 'care', label: 'Care' },
 ];
 
 const demo = (slug: string, name: string, category: Category, description: string, price_cents: number): Product => ({

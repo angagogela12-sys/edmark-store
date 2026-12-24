@@ -4,52 +4,22 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-  body { @apply bg-ivory text-ink antialiased; font-size: 17px; line-height: 1.6; }
-  h1, h2, h3 { @apply font-serif font-normal; letter-spacing: -0.012em; line-height: 1.08; text-wrap: balance; }
-  p { text-wrap: pretty; }
+  body { @apply bg-white text-ink antialiased; font-size: 17px; line-height: 1.55; }
+  h1, h2, h3 { @apply font-medium; letter-spacing: -0.025em; line-height: 1.08; text-wrap: balance; }
   :focus-visible { outline: 2px solid theme('colors.leaf'); outline-offset: 3px; }
 }
 @layer components {
-  .page { @apply max-w-page mx-auto px-5 sm:px-10 lg:px-16; }
-  .band { @apply py-20 sm:py-28 lg:py-36; }
-  .display { font-size: clamp(2.9rem, 5.6vw, 5.4rem); line-height: 1; letter-spacing: -0.02em; }
-  .title { font-size: clamp(2.2rem, 4vw, 3.75rem); line-height: 1.04; }
-  .sub { font-size: clamp(1.5rem, 2vw, 1.85rem); line-height: 1.15; }
-  .btn { @apply inline-flex items-center justify-center min-h-[52px] px-7 sm:px-9 rounded-full bg-leaf text-ivory font-medium transition-colors duration-300 hover:bg-deep disabled:bg-mist disabled:text-soft disabled:cursor-not-allowed; }
-  .btn-light { @apply inline-flex items-center justify-center min-h-[52px] px-7 sm:px-9 rounded-full bg-ivory text-leaf font-medium transition-colors duration-300 hover:bg-fresh hover:text-deep focus-visible:outline-ivory; }
-  .btn-quiet { @apply inline-flex items-center justify-center min-h-[52px] px-7 sm:px-9 rounded-full border border-ink/30 font-medium transition-colors duration-300 hover:border-ink; }
-  .link { @apply underline underline-offset-[5px] decoration-ink/30 hover:decoration-ink transition-colors; }
-  .soft { @apply rounded-[24px] sm:rounded-[32px]; }
+  .page { @apply max-w-page mx-auto px-5 sm:px-10; }
+  .display { font-size: clamp(2.5rem, 5.6vw, 5rem); line-height: 1; letter-spacing: -0.04em; }
+  .title { font-size: clamp(1.9rem, 3.4vw, 3rem); }
+  .btn { @apply inline-flex items-center justify-center min-h-[52px] px-6 sm:px-8 rounded-full bg-leaf text-white font-medium transition-colors duration-300 hover:bg-deep disabled:bg-line disabled:text-soft disabled:cursor-not-allowed; }
+  .btn-quiet { @apply inline-flex items-center justify-center min-h-[52px] px-6 sm:px-8 rounded-full border border-ink/25 font-medium transition-colors duration-300 hover:border-ink; }
+  .link { @apply underline underline-offset-4 decoration-ink/30 hover:decoration-ink transition-colors; }
+  .soft { @apply rounded-[28px] sm:rounded-[44px]; }
   .label { @apply block font-medium mb-1.5; }
-  .field { @apply w-full min-h-[52px] rounded-2xl bg-white/60 border border-ink/35 px-4 py-3 text-[17px] transition-colors focus:border-leaf focus:bg-white; }
-  .choice { @apply flex gap-3.5 rounded-2xl border border-ink/25 p-5 cursor-pointer transition-colors hover:border-ink/50 has-[:checked]:border-leaf has-[:checked]:bg-mist/70; }
+  .field { @apply w-full min-h-[50px] rounded-2xl bg-white border border-ink/30 px-4 py-3 text-[17px] focus:border-leaf; }
+  .choice { @apply flex gap-3 rounded-2xl border border-ink/20 p-4 cursor-pointer has-[:checked]:border-leaf has-[:checked]:bg-mist; }
   .choice input { @apply mt-1.5 accent-leaf; }
-  .zoom img { transition: transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
-  .zoom:hover img { transform: scale(1.035); }
-  .fold > summary { @apply flex justify-between items-center gap-4 py-5 cursor-pointer font-medium list-none; }
-  .fold > summary::-webkit-details-marker { display: none; }
-  .fold > summary::after { content: '+'; @apply text-2xl font-normal leading-none; }
-  .fold[open] > summary::after { content: '\2212'; }
-}
-
-/* Side panels: the cart slides in from the right, the menu from the left. */
-.side { margin: 0; height: 100dvh; max-height: none; width: min(460px, 100vw); max-width: none; background: theme('colors.ivory'); color: theme('colors.ink'); overscroll-behavior: contain; }
-.side.right { margin-left: auto; }
-.side::backdrop { background: rgb(28 51 37 / 0.45); }
-.side[open] { animation: slide-right 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
-.side.left[open] { animation-name: slide-left; }
-.side[open]::backdrop { animation: appear 0.45s ease; }
-@keyframes slide-right { from { transform: translateX(100%); } }
-@keyframes slide-left { from { transform: translateX(-100%); } }
-@keyframes appear { from { opacity: 0; } }
-html:has(dialog[open]) { overflow: hidden; }
-
-/* Photos settle into place as they scroll in, where the browser can do it without scripts. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .rise { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
-    @keyframes rise { from { opacity: 0.25; transform: translateY(36px); } }
-  }
 }
 
 /* The liquid sits over a still of itself, so slow devices see the still. */
@@ -59,7 +29,7 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (max-width: 639px) { .water { -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); } }
 
 /* The heading is cut out of the leaf. When the water is running, the canvas draws both. */
-.leafwater h2 { font-size: clamp(2.7rem, 7vw, 5.6rem); line-height: 1.02; letter-spacing: -0.02em; padding-bottom: 0.6em; text-wrap: balance;
+.leafwater h2 { font-size: clamp(2.5rem, 6.4vw, 4.6rem); line-height: 1.02; letter-spacing: -0.045em; padding-bottom: 0.6em; text-wrap: balance;
   background: linear-gradient(rgb(0 40 16 / 0.5), rgb(0 40 16 / 0.5)), url(/photos/monstera.webp) 80% 90% / 180%; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .leafwater img { height: clamp(260px, 40svh, 380px); }
 .leafwater canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
@@ -82,7 +52,5 @@ html:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .mist i { animation: none; }
-  .side[open], .side[open]::backdrop { animation: none; }
-  .zoom img, .zoom:hover img { transition: none; transform: none; }
   .valley, .valley.in, .ink { transition: none; transform: none; }
 }
