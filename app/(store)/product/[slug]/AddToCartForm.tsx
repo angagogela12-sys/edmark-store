@@ -13,6 +13,7 @@ export default function AddToCartForm({ product }: { product: Product }) {
   const state = availability(product);
 
   // On phones, a bar with the same button follows once the main one has scrolled away.
+  // It floats above the bottom corner, where Netlify's free plan puts its badge.
   useEffect(() => {
     if (!main.current) return;
     const io = new IntersectionObserver(([e]) => setAway(!e.isIntersecting && e.boundingClientRect.top < 0));
@@ -30,7 +31,7 @@ export default function AddToCartForm({ product }: { product: Product }) {
       </div>
       {product.stock !== null && product.stock <= 5 && <p className="mt-3 text-leaf">Only {product.stock} left</p>}
       {away && (
-        <div className="lg:hidden fixed inset-x-0 bottom-0 z-40 bg-ivory border-t border-line px-5 py-3 flex items-center justify-between gap-4">
+        <div className="lg:hidden fixed inset-x-3 bottom-[68px] z-40 rounded-full bg-ivory shadow-[0_8px_30px_rgb(28_51_37/0.2)] pl-6 pr-2 py-2 flex items-center justify-between gap-4">
           <p className="min-w-0"><span className="block truncate font-medium">{product.name}</span><span className="tabular-nums">{formatZAR(product.price_cents * quantity)}</span></p>
           <button className="btn shrink-0 !px-6" onClick={add}>Add to cart</button>
         </div>
