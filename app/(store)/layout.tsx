@@ -1,6 +1,7 @@
 import { CartProvider } from '@/components/CartContext';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import WhatsAppButton from '@/components/WhatsAppButton';
 
 export default function StoreLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -9,6 +10,7 @@ export default function StoreLayout({ children }: { children: React.ReactNode })
       <Header />
       <main id="content" className="flex-1">{children}</main>
       <Footer />
+      <WhatsAppButton />
     </CartProvider>
   );
 }
