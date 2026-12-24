@@ -188,7 +188,7 @@ on conflict (id) do nothing;
 
 -- Starting catalogue. A price of 0 shows as "Price coming soon" and can't be bought.
 insert into shop_products (slug, name, category, description, price_cents) values
-  ('splina-liquid-chlorophyll', 'Splina Liquid Chlorophyll', 'drink', 'A 500 ml bottle of liquid chlorophyll, to stir into water.', 0),
+  ('splina-liquid-chlorophyll', 'Splina Liquid Chlorophyll', 'drink', 'A 500 ml bottle of liquid chlorophyll, to stir into water.', 79000),
   ('alka-vitality-stick', 'Alka Vitality Stick', 'drink', 'Daily alkaline sachet for water, on the go.', 24900),
   ('herbal-vitality-coffee', 'Herbal Vitality Coffee', 'drink', 'Smooth herbal-blend coffee, no bitterness.', 18900),
   ('daily-greens-capsules', 'Daily Greens Capsules', 'nourish', '60-capsule bottle of daily plant nutrients.', 32900),

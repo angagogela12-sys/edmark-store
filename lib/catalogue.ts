@@ -26,7 +26,7 @@ const demo = (slug: string, name: string, category: Category, description: strin
 
 // Shown only until Supabase is connected, so the store can be looked at.
 export const PLACEHOLDER_PRODUCTS: Product[] = [
-  demo('splina-liquid-chlorophyll', 'Splina Liquid Chlorophyll', 'drink', 'A 500 ml bottle of liquid chlorophyll, to stir into water.', 0),
+  demo('splina-liquid-chlorophyll', 'Splina Liquid Chlorophyll', 'drink', 'A 500 ml bottle of liquid chlorophyll, to stir into water.', 79000),
   demo('alka-vitality-stick', 'Alka Vitality Stick', 'drink', 'Daily alkaline sachet for water, on the go.', 24900),
   demo('herbal-vitality-coffee', 'Herbal Vitality Coffee', 'drink', 'Smooth herbal-blend coffee, no bitterness.', 18900),
   demo('daily-greens-capsules', 'Daily Greens Capsules', 'nourish', '60-capsule bottle of daily plant nutrients.', 32900),
